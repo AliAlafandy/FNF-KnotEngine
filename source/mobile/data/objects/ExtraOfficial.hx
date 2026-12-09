@@ -2,8 +2,11 @@ package mobile.data.objects;
 
 import openfl.display.BitmapData;
 import openfl.display.Shape;
+
 import flixel.graphics.FlxGraphic;
 import flixel.util.FlxSignal.FlxTypedSignal;
+
+import mobile.data.objects.IMobileControls;
 import openfl.geom.Matrix;
 
 class ExtraOfficial extends MobileInputManager implements IOfficialControls
