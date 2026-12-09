@@ -15,11 +15,7 @@ import funkin.data.backend.Achievements;
 #end
 
 //Mobile Controls
-import mobile.data.objects.MobileControls;
-import mobile.data.objects.IMobileControls;
-import mobile.data.objects.Hitbox;
-import mobile.data.objects.TouchPad;
-import mobile.data.objects.TouchButton;
+import mobile.data.objects.*;
 
 import mobile.input.MobileInputID;
 import mobile.data.backend.MobileData;
