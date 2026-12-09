@@ -3,6 +3,7 @@ package mobile.data.objects;
 import mobile.data.backend.MobileData;
 import flixel.util.FlxSignal.FlxTypedSignal;
 
+@:access(mobile.data.backend.MobileData)
 interface IMobileControls
 {
 	if (MobileData.mode != 4) {
