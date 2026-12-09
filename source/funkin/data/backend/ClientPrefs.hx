@@ -30,6 +30,7 @@ import funkin.states.TitleState;
 	public var opponentStrums:Bool = true;
 	public var subTitles:Bool = true;
 	public var showFPS:Bool = true;
+	public var showStateInfo:Bool = false;
 	public var flashing:Bool = true;
 	public var autoPause:Bool = true;
 	public var antialiasing:Bool = true;
