@@ -69,6 +69,8 @@ class MusicBeatState extends FlxUIState
 				mobileControls = MobileData.getTouchPadCustom(new TouchPad('RIGHT_FULL', 'NONE', extraMode));
 			case 3: // HITBOX
 				mobileControls = new Hitbox(extraMode);
+			case 4: // OFFICIAL
+				mobileControls = new ExtraOfficial(extraMode);
 		}
 
 		mobileControls.instance = MobileData.setButtonsColors(mobileControls.instance);
