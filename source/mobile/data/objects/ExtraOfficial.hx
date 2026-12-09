@@ -13,6 +13,12 @@ class ExtraOfficial extends MobileInputManager implements IMobileControls
 {
 	final offsetFir:Int = Std.int(FlxG.height / 1.5) * 3;
 
+	// Action Compile Build's Drama
+	public var buttonLeft:TouchButton;
+	public var buttonDown:TouchButton;
+	public var buttonUp:TouchButton;
+	public var buttonRight:TouchButton;
+
 	public var buttonExtra:TouchButton = new TouchButton(0, 0, [MobileInputID.EXTRA_1]);
 	public var buttonExtra2:TouchButton = new TouchButton(0, 0, [MobileInputID.EXTRA_2]);
 
