@@ -60,6 +60,12 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		option.displayFormat = '%v FPS';
 		option.onChange = onChangeFramerate;
 
+		var option:Option = new Option('Show State Info',
+			'If checked, shows the current state class under the FPS counter.',
+			'showStateInfo',
+			'bool');
+		addOption(option);
+
 		var option:Option = new Option('Loading Screens', // Name
 			"EXPERIMENTAL: Allows Loading Screen, speeds up loading times,\nbut might be incompatible with older PCs.", // Description
 			'loadingScreen',
