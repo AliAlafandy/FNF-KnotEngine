@@ -1,5 +1,6 @@
 package mobile.data.objects;
 
+import mobile.data.backend.MobileData;
 import flixel.util.FlxSignal.FlxTypedSignal;
 
 interface IMobileControls
