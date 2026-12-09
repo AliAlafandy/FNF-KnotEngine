@@ -4,21 +4,13 @@ import flixel.util.FlxSignal.FlxTypedSignal;
 
 interface IMobileControls
 {
-	public var buttonLeft:TouchButton;
-	public var buttonUp:TouchButton;
-	public var buttonRight:TouchButton;
-	public var buttonDown:TouchButton;
+	if (MobileData.mode < 4) {
+		public var buttonLeft:TouchButton;
+		public var buttonUp:TouchButton;
+		public var buttonRight:TouchButton;
+		public var buttonDown:TouchButton;
+	}
 	
-	public var buttonExtra:TouchButton;
-	public var buttonExtra2:TouchButton;
-	
-	public var instance:MobileInputManager;
-	public var onButtonDown:FlxTypedSignal<TouchButton->Void>;
-	public var onButtonUp:FlxTypedSignal<TouchButton->Void>;
-}
-
-interface IOfficialControls
-{
 	public var buttonExtra:TouchButton;
 	public var buttonExtra2:TouchButton;
 	
