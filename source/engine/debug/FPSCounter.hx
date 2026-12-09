@@ -34,8 +34,8 @@ class FPSCounter extends TextField
 	@:noCompletion private var times:Array<Float>;
 
 	public var os:String = '';
-
 	public var engineVersion:String = '';
+	public var className:String = '';
 
 	public function new(x:Float = 10, y:Float = 10, color:Int = 0x000000)
 	{
@@ -83,11 +83,23 @@ class FPSCounter extends TextField
 
 	public dynamic function updateText():Void // so people can override it in hscript
 	{
-		text = 
+		className = Type.getClassName(Type.getClass(FlxG.state));
+		for (fun in plugins.copy()) {
+			try {
+				final pluginStr:Null<String> = fun();
+				if (pluginStr != null && pluginStr.length > 0) text += '\n$pluginStr';
+			} catch (e) {
+				trace('Error on debug display plugin: $e');
+				plugins.remove(fun);
+			}
+		}
+
+		text =
 		'FPS: $currentFPS' + 
 		'\nMemory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}' +
 		// os +
-		engineVersion;
+		engineVersion
+		if(ClientPrefs.data.showStateInfo) + className;
 
 		switch (ClientPrefs.data.themes) {
 			case 'Base Game':
