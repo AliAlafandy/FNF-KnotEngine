@@ -2019,6 +2019,9 @@ class PlayState extends MusicBeatState
 			}
 			else babyArrow.alpha = targetAlpha;
 
+			strumLineNotes.add(babyArrow);
+			babyArrow.postAddedToGroup();
+
 			if (player == 1) {
 				playerStrums.add(babyArrow);
 			} else {
@@ -2044,9 +2047,6 @@ class PlayState extends MusicBeatState
 				babyArrow.y = 55;
 			}
 			#end
-
-			strumLineNotes.add(babyArrow);
-			babyArrow.postAddedToGroup();
 		}
 	}
 	override function openSubState(SubState:FlxSubState)
