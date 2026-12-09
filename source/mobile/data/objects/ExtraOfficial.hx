@@ -9,7 +9,7 @@ import flixel.util.FlxSignal.FlxTypedSignal;
 import mobile.data.objects.IMobileControls;
 import openfl.geom.Matrix;
 
-class ExtraOfficial extends MobileInputManager implements IOfficialControls
+class ExtraOfficial extends MobileInputManager implements IMobileControls
 {
 	final offsetFir:Int = Std.int(FlxG.height / 1.5) * 3;
 
