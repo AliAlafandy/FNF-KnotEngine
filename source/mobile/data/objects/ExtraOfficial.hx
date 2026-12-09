@@ -35,8 +35,8 @@ class ExtraOfficial extends MobileInputManager implements IMobileControls
 
 		switch (extraMode)
 		{
-			/*case NONE:
-				// lol*/
+			case NONE:
+				// lol
 			case SINGLE:
 				add(buttonExtra = createZone(0, offsetFir, FlxG.width, Std.int(FlxG.height / 4)));
 			case DOUBLE:
