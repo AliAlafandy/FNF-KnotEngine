@@ -656,7 +656,7 @@ class EditorPlayState extends MusicBeatSubstate
 				babyArrow.scale.set(0.4, 0.4);
 				babyArrow.updateHitbox();
 				babyArrow.x = 45 + (babyArrow.width * i);
-				if(i > 1) babyArrow.x = 45 + (babyArrow.width * i + 4);
+				if(i > 1) babyArrow.x = 45 + (babyArrow.width * i);
 				babyArrow.y = 55;
 			}
 			#end
