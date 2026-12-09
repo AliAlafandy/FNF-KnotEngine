@@ -99,7 +99,7 @@ class FPSCounter extends TextField
 		'\nMemory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}' +
 		// os +
 		engineVersion
-		if(ClientPrefs.data.showStateInfo) + className;
+		if(ClientPrefs.data.showStateInfo) { + className };
 
 		switch (ClientPrefs.data.themes) {
 			case 'Base Game':
