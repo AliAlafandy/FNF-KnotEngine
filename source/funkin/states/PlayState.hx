@@ -561,7 +561,7 @@ class PlayState extends MusicBeatState
 				}
 
 			case 'Forever Engine':
-				timeTxt.text = '- ' + SONG.song + [Difficulty.getString().toUpperCase()] + ' -';
+				timeTxt.text = '- ' + SONG.song + ' [' + Difficulty.getString().toUpperCase() + '] -';
 		}
 
 		timeBar = new Bar(0, timeTxt.y + (timeTxt.height / 4), 'timeBar', function() return songPercent, 0, 1);
