@@ -2043,7 +2043,8 @@ class PlayState extends MusicBeatState
 			} else if (useMobileLayout && player < 1) {
 				babyArrow.scale.set(0.4, 0.4);
 				babyArrow.updateHitbox();
-				babyArrow.x = 45; // + (babyArrow.width + 4) * i
+				babyArrow.x = 45 + (babyArrow.width * i);
+				if(i > 1) babyArrow.x = 45 + (babyArrow.width * i + 4);
 				babyArrow.y = 55;
 			}
 			#end
