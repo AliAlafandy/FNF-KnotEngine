@@ -4,7 +4,7 @@ import flixel.util.FlxSignal.FlxTypedSignal;
 
 interface IMobileControls
 {
-	if (MobileData.mode < 4) {
+	if (MobileData.mode != 4) {
 		public var buttonLeft:TouchButton;
 		public var buttonUp:TouchButton;
 		public var buttonRight:TouchButton;
