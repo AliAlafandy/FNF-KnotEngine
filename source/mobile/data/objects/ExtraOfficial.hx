@@ -2,16 +2,13 @@ package mobile.data.objects;
 
 import openfl.display.BitmapData;
 import openfl.display.Shape;
-
 import flixel.graphics.FlxGraphic;
 import flixel.util.FlxSignal.FlxTypedSignal;
-
-import mobile.data.objects.IMobileControls;
 import openfl.geom.Matrix;
 
 class ExtraOfficial extends MobileInputManager implements IMobileControls
 {
-	final offsetFir:Int = Std.int(FlxG.height / 1.5) * 3;
+	final offsetFir:Int = Std.int(FlxG.height / 1.75) * 3;
 
 	// Action Compile Build's Drama
 	public var buttonLeft:TouchButton;
