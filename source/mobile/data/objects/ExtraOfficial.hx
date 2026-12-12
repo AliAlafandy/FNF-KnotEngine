@@ -8,7 +8,7 @@ import openfl.geom.Matrix;
 
 class ExtraOfficial extends MobileInputManager implements IMobileControls
 {
-	final offsetFir:Int = Std.int(FlxG.height / 1.75) * 3;
+	final offsetFir:Int = Std.int(FlxG.height / 2) * 1.5;
 
 	// Action Compile Build's Drama
 	public var buttonLeft:TouchButton;
