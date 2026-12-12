@@ -2044,7 +2044,7 @@ class PlayState extends MusicBeatState
 				babyArrow.scale.set(0.4, 0.4);
 				babyArrow.updateHitbox();
 				babyArrow.x = 45 + (babyArrow.width * i);
-				if(i > 1) babyArrow.x = 45 + (babyArrow.width * i);
+				if(i > 2) babyArrow.x = 45 + (babyArrow.width + 2) * i;
 				babyArrow.y = 55;
 			}
 			#end
