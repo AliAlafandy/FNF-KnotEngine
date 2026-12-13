@@ -96,12 +96,12 @@ class StageEditorState extends MusicBeatState
 		Paths.clearStoredMemory();
 		Paths.clearUnusedMemory();
 
-		camGame = new FlxCamera();
+		super.create();
+
+		camGame = FlxG.camera;
 		camHUD = new FlxCamera();
 		camHUD.bgColor.alpha = 0;
-		FlxG.cameras.reset(camGame);
 		FlxG.cameras.add(camHUD, false);
-		FlxG.cameras.setDefaultDrawTarget(camGame, true);
 
 		#if DISCORD_ALLOWED
 		DiscordClient.changePresence('Stage Editor', 'Stage: ' + lastLoadedStage);
@@ -148,8 +148,6 @@ class StageEditorState extends MusicBeatState
 		addTouchPad('LEFT_FULL', 'CHARACTER_EDITOR');
 		addTouchPadCamera();
 		#end
-
-		super.create();
 	}
 
 	function applyHudCameras()
@@ -1144,7 +1142,7 @@ class StageEditorState extends MusicBeatState
 				}
 		#end
 
-		if(characterList.length < 1) characterList.push(''); //Prevents crash
+		if(characterList.length < 1) characterList.push('');
 
 		var objX = 10;
 		var data = FlxUIDropDownMenu.makeStrIdLabelArray(characterList, true);
@@ -1183,6 +1181,7 @@ class StageEditorState extends MusicBeatState
 		UI_box.addGroup(tab_group);
 	}
 
+	// 0.7.3's Character has no changeCharacter(), so the character gets rebuilt instead
 	function swapCharacter(which:String, newName:String)
 	{
 		var old:Character = charByName(which);
@@ -2013,7 +2012,7 @@ class StageEditorState extends MusicBeatState
 				if((fullPath.startsWith('assets/') #if MODS_ALLOWED || fullPath.startsWith('mods/') #end) && fullPath.contains('/images/'))
 				{
 					applyLoadedSprite(fullPath.substring(fullPath.indexOf('/images/') + '/images/'.length, fullPath.lastIndexOf('.')));
-					//trace('Inside Psych Engine Folder');
+					//trace('Inside Knot Engine Folder');
 					return;
 				}
 			}
