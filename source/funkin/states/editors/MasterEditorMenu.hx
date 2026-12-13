@@ -66,8 +66,10 @@ class MasterEditorMenu extends MusicBeatState
 
 		for (i in 0...options.length)
 		{
-			var leText:Alphabet = new Alphabet(90, 320, options[i], true);
-			leText.isMenuItem = true;
+			// var leText:Alphabet = new Alphabet(90, 320, options[i], true);
+			var leText:Alphabet = new Alphabet(0, 320, options[i], true);
+			// leText.isMenuItem = true;
+			leText.isMenuItemCentered = true;
 			leText.targetY = i;
 			grpTexts.add(leText);
 			leText.snapToPosition();
