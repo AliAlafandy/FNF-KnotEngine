@@ -784,7 +784,7 @@ class PlayState extends MusicBeatState
 		var selectedMobileMode:Int = MobileData.mode;
 		MobileData.forcedMode = selectedMobileMode;
 
-		if (selectedMobileMode != 4) {
+		//if (selectedMobileMode != 4) {
 			addMobileControls();
 			if (mobileControls != null && mobileControls.instance != null)
 			{
@@ -792,10 +792,10 @@ class PlayState extends MusicBeatState
 				mobileControls.onButtonDown.add(onButtonPress);
 				mobileControls.onButtonUp.add(onButtonRelease);
 			}
-		}
+		/*}
 		else
 			removeMobileControls();
-			MobileData.forcedMode = null;
+			MobileData.forcedMode = null;*/
 		#end
 
 		startCallback();
@@ -2038,7 +2038,7 @@ class PlayState extends MusicBeatState
 				babyArrow.scale.set(0.4, 0.4);
 				babyArrow.updateHitbox();
 				babyArrow.x = 45 + (babyArrow.width * i);
-				if(i > 2) babyArrow.x = 45 + (babyArrow.width) * i;
+				if(i > 2) babyArrow.x = 45 + (babyArrow.width + 1) * i;
 				babyArrow.y = 55;
 			}
 			#end
