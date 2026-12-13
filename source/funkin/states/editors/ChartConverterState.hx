@@ -58,7 +58,7 @@ class ChartConverterState extends MusicBeatState
 		var y:Float = 90;
 
 		label('Input chart file', x, y);
-		inputPath = new FlxUIInputText(x, y + 22, 700, 'mods/mymod/data/mysong/mysong-hard.json', 8);
+		inputPath = new FlxUIInputText(x, y + 22, 700, '', 8);
 		add(inputPath);
 
 		y += 60;
@@ -72,7 +72,7 @@ class ChartConverterState extends MusicBeatState
 		add(inputDiff);
 
 		label('Output folder', x + 260, y);
-		inputOutDir = new FlxUIInputText(x + 260, y + 22, 440, 'converted', 8);
+		inputOutDir = new FlxUIInputText(x + 260, y + 22, 440, 'saves', 8);
 		add(inputOutDir);
 
 		y += 70;
