@@ -192,8 +192,7 @@ class EditorPlayState extends MusicBeatSubstate
 		#end
 
 		#if mobile
-		if (MobileData.mode != 4)
-		{
+		//if (MobileData.mode != 4) {
 			addMobileControls();
 			if (mobileControls != null && mobileControls.instance != null)
 			{
@@ -201,9 +200,9 @@ class EditorPlayState extends MusicBeatSubstate
 				mobileControls.onButtonDown.add(onButtonPress);
 				mobileControls.onButtonUp.add(onButtonRelease);
 			}
-		}
+		/*}
 		else
-			removeMobileControls();
+			removeMobileControls();*/
 		#end
 		
 		generateSong(PlayState.SONG.song);
@@ -656,7 +655,7 @@ class EditorPlayState extends MusicBeatSubstate
 				babyArrow.scale.set(0.4, 0.4);
 				babyArrow.updateHitbox();
 				babyArrow.x = 45 + (babyArrow.width * i);
-				if(i > 2) babyArrow.x = 45 + (babyArrow.width) * i;
+				if(i > 2) babyArrow.x = 45 + (babyArrow.width + 1) * i;
 				babyArrow.y = 55;
 			}
 			#end
