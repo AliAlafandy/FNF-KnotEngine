@@ -8,7 +8,7 @@ import flixel.addons.ui.FlxUIDropDownMenu;
 import flixel.addons.ui.FlxUIInputText;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
-import backend.ChartConverter;
+import funkin.data.backend.ChartConverter;
 
 class ChartConverterState extends MusicBeatState
 {
