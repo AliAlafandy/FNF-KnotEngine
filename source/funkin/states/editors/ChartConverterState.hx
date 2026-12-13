@@ -135,8 +135,7 @@ class ChartConverterState extends MusicBeatState
 
 	override function update(elapsed:Float)
 	{
-		if (typing())
-		{
+		if (typing()) {
 			FlxG.sound.muteKeys = [];
 			FlxG.sound.volumeDownKeys = [];
 			FlxG.sound.volumeUpKeys = [];
@@ -145,8 +144,7 @@ class ChartConverterState extends MusicBeatState
 			FlxG.sound.volumeDownKeys = TitleState.volumeDownKeys;
 			FlxG.sound.volumeUpKeys = TitleState.volumeUpKeys;
 
-			if (controls.BACK)
-			{
+			if (controls.BACK) {
 				FlxG.mouse.visible = false;
 				MusicBeatState.switchState(new MasterEditorMenu());
 			}
