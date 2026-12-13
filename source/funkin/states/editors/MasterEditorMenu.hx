@@ -1,7 +1,6 @@
 package funkin.states.editors;
 
 import funkin.data.backend.WeekData;
-
 import funkin.data.objects.Character;
 
 import flixel.addons.display.FlxBackdrop;
