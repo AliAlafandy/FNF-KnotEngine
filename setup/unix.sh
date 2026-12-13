@@ -20,4 +20,6 @@ haxelib install tjson 1.4.0 --quiet
 haxelib install hxdiscord_rpc --quiet --skip-dependencies
 haxelib git linc_luajit https://github.com/AlafandyPorting/linc_luajit-0.7.3 --quiet
 haxelib git flxanimate https://github.com/ShadowMario/flxanimate.git dev --quiet
+haxelib install format --quiet --skip-dependencies
+haxelib git moonchart https://github.com/AliAlafandy/moonchart.git main --quiet
 echo Finished!
