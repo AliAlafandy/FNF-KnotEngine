@@ -1142,7 +1142,7 @@ class StageEditorState extends MusicBeatState
 				}
 		#end
 
-		if(characterList.length < 1) characterList.push('');
+		if(characterList.length < 1) characterList.push(''); //Prevents crash
 
 		var objX = 10;
 		var data = FlxUIDropDownMenu.makeStrIdLabelArray(characterList, true);
@@ -1181,7 +1181,6 @@ class StageEditorState extends MusicBeatState
 		UI_box.addGroup(tab_group);
 	}
 
-	// 0.7.3's Character has no changeCharacter(), so the character gets rebuilt instead
 	function swapCharacter(which:String, newName:String)
 	{
 		var old:Character = charByName(which);
