@@ -1,4 +1,4 @@
-package funkin.data.states.editors;
+package funkin.states.editors;
 
 import flixel.FlxG;
 import flixel.FlxSprite;
