@@ -1,27 +1,41 @@
-package funkin.states.editors;
+package funkin.data.states.editors;
 
 import flixel.FlxG;
 import flixel.FlxSprite;
-import flixel.addons.ui.FlxUI;
-import flixel.addons.ui.FlxUIButton;
-import flixel.addons.ui.FlxUIDropDownMenu;
-import flixel.addons.ui.FlxUIInputText;
+import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
+import haxe.io.Path;
+
+#if sys
+import sys.FileSystem;
+#end
+
+import funkin.data.objects.Alphabet;
 import funkin.data.backend.ChartConverter;
 
 class ChartConverterState extends MusicBeatState
 {
-	var formats:Array<String> = [];
+	static inline var ROWS:Int = 11;
+	static inline var ROW_H:Int = 40;
 
-	var inFormat:String = ChartConverter.AUTO;
-	var outFormat:String = '';
+	var mode:Int = 0;
 
-	var inputPath:FlxUIInputText;
-	var inputMeta:FlxUIInputText;
-	var inputDiff:FlxUIInputText;
-	var inputOutDir:FlxUIInputText;
-	var status:FlxText;
+	var sources:Array<String> = [];
+	var grpMenu:FlxTypedGroup<Alphabet>;
+	var curSelected:Int = 0;
+	var descBox:FlxSprite;
+	var descText:FlxText;
+
+	var rootDir:String;
+	var curDir:String;
+	var names:Array<String> = [];
+	var dirFlags:Array<Bool> = [];
+	var offset:Int = 0;
+	var browserSel:Int = 0;
+	var grpRows:FlxTypedGroup<FlxText>;
+	var headerText:FlxText;
+	var pathText:FlxText;
 
 	override function create()
 	{
@@ -29,125 +43,247 @@ class ChartConverterState extends MusicBeatState
 		DiscordClient.changePresence("Chart Converter", null);
 		#end
 
-		FlxG.mouse.visible = true;
-
 		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
-
-		switch (ClientPrefs.data.themes)
-		{
-			case "Base Game":
+		
+		switch (ClientPrefs.data.themes) {
+			case 'Base Game':
 				bg.color = 0xFF353535;
 
-			case "Knot Engine":
+			case 'Knot Engine':
 				bg.color = 0xFF000035;
 		}
 
 		bg.screenCenter();
 		add(bg);
 
-		formats = ChartConverter.getFormats();
-		if (formats.length < 1)
-			formats = ['FNF_LEGACY'];
-		outFormat = formats[0];
+		sources = ChartConverter.getSources();
+		rootDir = ChartConverter.getRootDir();
 
-		var title:FlxText = new FlxText(0, 20, FlxG.width, 'CHART CONVERTER (Moonchart)', 32);
-		title.setFormat(Paths.font('vcr.ttf'), 32, FlxColor.WHITE, CENTER);
-		add(title);
-
-		var x:Float = 100;
-		var y:Float = 90;
-
-		label('Input chart file', x, y);
-		inputPath = new FlxUIInputText(x, y + 22, 700, '', 8);
-		add(inputPath);
-
-		y += 60;
-		label('Meta file (optional)', x, y);
-		inputMeta = new FlxUIInputText(x, y + 22, 700, '', 8);
-		add(inputMeta);
-
-		y += 60;
-		label('Difficulty (optional)', x, y);
-		inputDiff = new FlxUIInputText(x, y + 22, 200, '', 8);
-		add(inputDiff);
-
-		label('Output folder', x + 260, y);
-		inputOutDir = new FlxUIInputText(x + 260, y + 22, 440, 'saves', 8);
-		add(inputOutDir);
-
-		y += 70;
-		label('From', x, y);
-		label('To', x + 360, y);
-
-		status = new FlxText(x, 470, FlxG.width - x * 2, 'Ready.', 16);
-		status.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, LEFT);
-		add(status);
-
-		var convertBtn:FlxUIButton = new FlxUIButton(x, 400, 'Convert', onConvert);
-		convertBtn.resize(160, 40);
-		convertBtn.color = FlxColor.LIME;
-		convertBtn.label.color = FlxColor.WHITE;
-		add(convertBtn);
-
-		var inList:Array<String> = [ChartConverter.AUTO].concat(formats);
-		var ddIn:FlxUIDropDownMenu = new FlxUIDropDownMenu(x, y + 22,
-			FlxUIDropDownMenu.makeStrIdLabelArray(inList, true), function(id:String)
+		grpMenu = new FlxTypedGroup<Alphabet>();
+		add(grpMenu);
+		for (i in 0...sources.length)
 		{
-			inFormat = inList[Std.parseInt(id)];
-		});
-		ddIn.selectedLabel = ChartConverter.AUTO;
-		add(ddIn);
+			var item:Alphabet = new Alphabet(90, 320, 'From ' + ChartConverter.prettyName(sources[i]), true);
+			item.isMenuItem = true;
+			item.targetY = i - curSelected;
+			grpMenu.add(item);
+		}
 
-		var ddOut:FlxUIDropDownMenu = new FlxUIDropDownMenu(x + 360, y + 22,
-			FlxUIDropDownMenu.makeStrIdLabelArray(formats, true), function(id:String)
-		{
-			outFormat = formats[Std.parseInt(id)];
-		});
-		ddOut.selectedLabel = outFormat;
-		add(ddOut);
+		descBox = new FlxSprite(0, FlxG.height - 100).makeGraphic(FlxG.width, 100, FlxColor.BLACK);
+		descBox.alpha = 0.6;
+		add(descBox);
+
+		descText = new FlxText(descBox.x + 20, descBox.y + 12, FlxG.width - 40, '', 24);
+		descText.setFormat(Paths.font('vcr.ttf'), 24, FlxColor.WHITE, CENTER);
+		add(descText);
+
+		headerText = new FlxText(40, 14, FlxG.width - 200, '', 28);
+		headerText.setFormat(Paths.font('vcr.ttf'), 28, FlxColor.WHITE, LEFT);
+		headerText.visible = false;
+		add(headerText);
+
+		pathText = new FlxText(40, 52, FlxG.width - 80, '', 18);
+		pathText.setFormat(Paths.font('vcr.ttf'), 18, FlxColor.GRAY, LEFT);
+		pathText.visible = false;
+		add(pathText);
+
+		grpRows = new FlxTypedGroup<FlxText>();
+		add(grpRows);
+
+		if (sources.length < 1)
+			descText.text = 'No Moonchart formats found.';
+		else
+			changeSelection(0);
 
 		#if mobile
-		addTouchPad('NONE', 'B');
+		addTouchPad(UP_DOWN, A_B);
 		#end
 
 		super.create();
 	}
 
-	function label(text:String, x:Float, y:Float)
+	function changeSelection(change:Int)
 	{
-		var t:FlxText = new FlxText(x, y, 0, text, 14);
-		t.setFormat(Paths.font('vcr.ttf'), 14, FlxColor.GRAY, LEFT);
-		add(t);
+		if (sources.length < 1)
+			return;
+
+		curSelected += change;
+		if (curSelected < 0)
+			curSelected = sources.length - 1;
+		if (curSelected >= sources.length)
+			curSelected = 0;
+
+		var bullShit:Int = 0;
+		for (item in grpMenu.members)
+		{
+			item.targetY = bullShit - curSelected;
+			bullShit++;
+			item.alpha = 0.6;
+			if (item.targetY == 0)
+				item.alpha = 1;
+		}
+
+		descText.color = FlxColor.WHITE;
+		descText.text = ChartConverter.describe(sources[curSelected]);
+		if (change != 0)
+			FlxG.sound.play(Paths.sound('scrollMenu'));
 	}
 
-	function onConvert()
+	function setMode(m:Int)
 	{
-		var res = ChartConverter.convert(inputPath.text, inputMeta.text, inFormat, outFormat, inputOutDir.text, inputDiff.text);
-		status.color = res.success ? FlxColor.LIME : FlxColor.RED;
-		status.text = res.message;
+		mode = m;
+		var menu:Bool = (m == 0);
+
+		for (item in grpMenu.members)
+			item.visible = menu;
+
+		headerText.visible = pathText.visible = !menu;
+		grpRows.visible = !menu;
+		if (menu)
+			grpRows.clear();
+	}
+
+	function openBrowser()
+	{
+		if (sources.length < 1)
+			return;
+
+		FlxG.sound.play(Paths.sound('confirmMenu'));
+		headerText.text = 'SELECT A ' + ChartConverter.prettyName(sources[curSelected]).toUpperCase() + ' CHART';
+		setMode(1);
+		loadDir(rootDir);
+	}
+
+	function loadDir(dir:String)
+	{
+		#if sys
+		var dirs:Array<String> = [];
+		var files:Array<String> = [];
+
+		try {
+			for (f in FileSystem.readDirectory(dir))
+			{
+				if (f.startsWith('.'))
+					continue;
+				if (FileSystem.isDirectory(Path.join([dir, f])))
+					dirs.push(f);
+				else
+					files.push(f);
+			}
+		} catch (e:Dynamic) {
+			descText.color = FlxColor.RED;
+			descText.text = "Can't open this folder.\nCheck the storage permission.";
+			return;
+		}
+
+		dirs.sort(function(a, b) return (a.toLowerCase() < b.toLowerCase()) ? -1 : 1);
+		files.sort(function(a, b) return (a.toLowerCase() < b.toLowerCase()) ? -1 : 1);
+
+		curDir = Path.addTrailingSlash(dir);
+		names = dirs.concat(files);
+		dirFlags = [for (i in 0...names.length) i < dirs.length];
+		offset = 0;
+		browserSel = 0;
+
+		pathText.text = curDir;
+		descText.color = FlxColor.WHITE;
+		descText.text = 'A: open folder / convert chart     B: back';
+		drawRows();
+		#end
+	}
+
+	function drawRows()
+	{
+		grpRows.clear();
+		for (i in 0...ROWS) {
+			var idx:Int = offset + i;
+			if (idx >= names.length)
+				break;
+
+			var label:String = (dirFlags[idx] ? '[+] ' : '    ') + names[idx];
+			var row:FlxText = new FlxText(40, 90 + i * ROW_H, FlxG.width - 80, label, 24);
+			row.setFormat(Paths.font('vcr.ttf'), 24, FlxColor.WHITE, LEFT);
+			row.color = dirFlags[idx] ? FlxColor.YELLOW : (idx == browserSel ? FlxColor.WHITE : FlxColor.GRAY);
+			if (idx == browserSel)
+				row.borderStyle = OUTLINE;
+			grpRows.add(row);
+		}
+	}
+
+	function moveBrowserSel(change:Int)
+	{
+		if (names.length < 1)
+			return;
+		browserSel = Std.int(Math.max(0, Math.min(names.length - 1, browserSel + change)));
+		if (browserSel < offset)
+			offset = browserSel;
+		if (browserSel >= offset + ROWS)
+			offset = browserSel - ROWS + 1;
+		drawRows();
+		FlxG.sound.play(Paths.sound('scrollMenu'));
+	}
+
+	function activate(idx:Int)
+	{
+		if (idx < 0 || idx >= names.length)
+			return;
+
+		var path:String = Path.join([curDir, names[idx]]);
+		if (dirFlags[idx])
+		{
+			FlxG.sound.play(Paths.sound('scrollMenu'));
+			loadDir(path);
+			return;
+		}
+
+		var res = ChartConverter.convert(sources[curSelected], path);
+		setMode(0);
+		changeSelection(0);
+		descText.color = res.success ? FlxColor.LIME : FlxColor.RED;
+		descText.text = res.message;
 		FlxG.sound.play(Paths.sound(res.success ? 'confirmMenu' : 'cancelMenu'));
 	}
 
-	function typing():Bool
+	function goBack()
 	{
-		return inputPath.hasFocus || inputMeta.hasFocus || inputDiff.hasFocus || inputOutDir.hasFocus;
+		FlxG.sound.play(Paths.sound('cancelMenu'));
+
+		if (mode == 1) {
+			var parent:String = Path.addTrailingSlash(Path.directory(Path.removeTrailingSlashes(curDir)));
+			if (curDir == rootDir || parent.length < 1 || parent == curDir)
+			{
+				setMode(0);
+				changeSelection(0);
+			} else
+				loadDir(parent);
+			return;
+		}
+
+		MusicBeatState.switchState(new MasterEditorMenu());
 	}
 
 	override function update(elapsed:Float)
 	{
-		if (typing()) {
-			FlxG.sound.muteKeys = [];
-			FlxG.sound.volumeDownKeys = [];
-			FlxG.sound.volumeUpKeys = [];
-		} else {
-			FlxG.sound.muteKeys = TitleState.muteKeys;
-			FlxG.sound.volumeDownKeys = TitleState.volumeDownKeys;
-			FlxG.sound.volumeUpKeys = TitleState.volumeUpKeys;
+		if (mode == 0) {
+			if (controls.UI_UP_P)
+				changeSelection(-1);
+			if (controls.UI_DOWN_P)
+				changeSelection(1);
 
-			if (controls.BACK) {
-				FlxG.mouse.visible = false;
-				MusicBeatState.switchState(new MasterEditorMenu());
-			}
+			if (controls.ACCEPT)
+				openBrowser();
+			if (controls.BACK)
+				goBack();
+		} else {
+			if (controls.UI_UP_P)
+				moveBrowserSel(-1);
+			if (controls.UI_DOWN_P)
+				moveBrowserSel(1);
+
+			if (controls.ACCEPT)
+				activate(browserSel);
+			if (controls.BACK)
+				goBack();
 		}
 
 		super.update(elapsed);
