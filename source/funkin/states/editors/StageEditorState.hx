@@ -140,8 +140,9 @@ class StageEditorState extends MusicBeatState
 		updateSpriteList();
 
 		addHelpScreen();
+		applyHudCameras();
 		FlxG.mouse.visible = true;
-		animationEditor = new StageEditorAnimationSubstate();
+		animationEditor = new StageEditorAnimationSubstate(camHUD);
 
 		#if mobile
 		addTouchPad('LEFT_FULL', 'CHARACTER_EDITOR');
@@ -149,6 +150,19 @@ class StageEditorState extends MusicBeatState
 		#end
 
 		super.create();
+	}
+
+	function applyHudCameras()
+	{
+		for (basic in members)
+			if(basic != null && basic != camFollow)
+				basic.cameras = [camHUD];
+	}
+
+	function openPopup(popup:FlxSpriteGroup)
+	{
+		popup.cameras = [camHUD];
+		popup.visible = popup.active = true;
 	}
 
 	function getEditorMeta():Dynamic
@@ -480,7 +494,7 @@ class StageEditorState extends MusicBeatState
 		});
 		tab_group.add(buttonMoveDown);
 
-		var buttonCreate:FlxUIButton = makeButton(buttonX, buttonY + 60, 'New', 75, function() createPopup.visible = createPopup.active = true, FlxColor.GREEN, FlxColor.WHITE);
+		var buttonCreate:FlxUIButton = makeButton(buttonX, buttonY + 60, 'New', 75, function() openPopup(createPopup), FlxColor.GREEN, FlxColor.WHITE);
 		tab_group.add(buttonCreate);
 
 		var buttonDuplicate:FlxUIButton = makeButton(buttonX, buttonY + 90, 'Duplicate', 75, function()
@@ -1130,7 +1144,7 @@ class StageEditorState extends MusicBeatState
 				}
 		#end
 
-		if(characterList.length < 1) characterList.push('');
+		if(characterList.length < 1) characterList.push(''); //Prevents crash
 
 		var objX = 10;
 		var data = FlxUIDropDownMenu.makeStrIdLabelArray(characterList, true);
@@ -1655,7 +1669,7 @@ class StageEditorState extends MusicBeatState
 		if(FlxG.keys.pressed.SHIFT || tC) shiftMult = 4;
 		if(FlxG.keys.pressed.CONTROL) ctrlMult = 0.25;
 
-		// CAMERA CONTROL
+		// CAMERA CONTROLS
 		var camX:Float = 0;
 		var camY:Float = 0;
 		var camMove:Float = elapsed * 500 * shiftMult * ctrlMult;
@@ -2009,7 +2023,7 @@ class StageEditorState extends MusicBeatState
 			pendingCopyPath = fullPath;
 			pendingModFolder = (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0) ? Paths.mods('${Mods.currentModDirectory}/images/') : Paths.mods('images/');
 			copyPopupTxt.text = 'Copy to: "$pendingModFolder"?';
-			copyPopup.visible = copyPopup.active = true;
+			openPopup(copyPopup);
 			#else
 			showOutput('ERROR! File cannot be used, move it to "assets" and recompile.', true);
 			_makeNewSprite = null;
@@ -2355,12 +2369,13 @@ class StageEditorAnimationSubstate extends MusicBeatSubstate
 	var animsTxtGroup:FlxTypedGroup<FlxText>;
 
 	var UI_animationbox:FlxUITabMenu;
-	var camHUD:FlxCamera = cast(FlxG.state, StageEditorState).camHUD;
+	var camHUD:FlxCamera;
 	var inputTexts:Array<FlxUIInputText> = [];
 
-	public function new()
+	public function new(camHUD:FlxCamera)
 	{
 		super();
+		this.camHUD = camHUD;
 
 		var grid:FlxBackdrop = new FlxBackdrop(FlxGridOverlay.createGrid(50, 50, 100, 100, true, 0xFFAAAAAA, 0xFF666666));
 		add(grid);
@@ -2385,6 +2400,9 @@ class StageEditorAnimationSubstate extends MusicBeatSubstate
 			addTouchPad('LEFT_FULL', 'CHARACTER_EDITOR');
 			addTouchPadCamera();
 			#end
+
+			UI_animationbox.cameras = [camHUD];
+			animsTxtGroup.cameras = [camHUD];
 
 			curAnim = 0;
 			originalZoom = FlxG.camera.zoom;
