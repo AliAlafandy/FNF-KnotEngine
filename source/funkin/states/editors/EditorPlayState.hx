@@ -192,7 +192,7 @@ class EditorPlayState extends MusicBeatSubstate
 		#end
 
 		#if mobile
-		//if (MobileData.mode != 4) {
+		if (MobileData.mode != 4) {
 			addMobileControls();
 			if (mobileControls != null && mobileControls.instance != null)
 			{
@@ -200,9 +200,8 @@ class EditorPlayState extends MusicBeatSubstate
 				mobileControls.onButtonDown.add(onButtonPress);
 				mobileControls.onButtonUp.add(onButtonRelease);
 			}
-		/*}
-		else
-			removeMobileControls();*/
+		} else
+			removeMobileControls();
 		#end
 		
 		generateSong(PlayState.SONG.song);
