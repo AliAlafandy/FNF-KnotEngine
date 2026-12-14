@@ -1224,13 +1224,13 @@ class CharacterEditorState extends MusicBeatState
 			bgStreet.antialiasing = false;
 
 			var widShit = Std.int(bgSky.width * PlayState.daPixelZoom);
-			if(!ClientPrefs.data.lowQuality) {
+			/*if(!ClientPrefs.data.lowQuality) {
 				var fgTrees:BGSprite = new BGSprite('weeb/weebTreesBack', repositionShit + 170, 130, 0.9, 0.9);
 				fgTrees.setGraphicSize(Std.int(widShit * 0.8));
 				fgTrees.updateHitbox();
 				add(fgTrees);
 				fgTrees.antialiasing = false;
-			}
+			}*/
 
 			var bgTrees:FlxSprite = new FlxSprite(repositionShit - 380, -800);
 			bgTrees.frames = Paths.getPackerAtlas('weeb/weebTrees');
@@ -1240,13 +1240,13 @@ class CharacterEditorState extends MusicBeatState
 			add(bgTrees);
 			bgTrees.antialiasing = false;
 
-			if(!ClientPrefs.data.lowQuality) {
+			/*if(!ClientPrefs.data.lowQuality) {
 				var treeLeaves:BGSprite = new BGSprite('weeb/petals', repositionShit, -40, 0.85, 0.85, ['PETALS ALL'], true);
 				treeLeaves.setGraphicSize(widShit);
 				treeLeaves.updateHitbox();
 				add(treeLeaves);
 				treeLeaves.antialiasing = false;
-			}
+			}*/
 
 			bgSky.setGraphicSize(widShit);
 			bgSchool.setGraphicSize(widShit);
