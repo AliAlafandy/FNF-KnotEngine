@@ -58,8 +58,7 @@ class FPSCounter extends TextField
 		multiline = true;
 		text = "FPS: ";
 		background = true;
-		backgroundColor = 0x000000;
-		backgroundAlpha = 0.6;
+		backgroundColor = 0xAA000000;
 
 		times = [];
 	}
