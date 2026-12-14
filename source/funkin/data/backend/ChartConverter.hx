@@ -25,10 +25,7 @@ class ChartConverter
 		'FNF_LEGACY_NMV',
 		'FNF_LEGACY_PSYCH',
 		'FNF_LEGACY_FPS_PLUS',
-		'FNF_KADE',
-		'FNF_MARU',
-		'FNF_TROLL'
-		//, TARGET
+		'FNF_KADE'
 	];
 
 	static var friendly:Map<String, String> = [
@@ -38,8 +35,6 @@ class ChartConverter
 		'FNF_VSLICE' => 'V-Slice',
 		'FNF_LEGACY_NMV' => 'Nightmare Vision',
 		'FNF_KADE' => 'Kade',
-		'FNF_MARU' => 'Maru',
-		'FNF_TROLL' => 'Troll',
 		'FNF_LEGACY_FPS_PLUS' => 'FPS Plus'
 	];
 
