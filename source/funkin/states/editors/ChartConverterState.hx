@@ -305,6 +305,8 @@ class ChartConverterState extends MusicBeatState
 			} else
 				loadDir(parent);
 			return;
+
+			MusicBeatState.switchState(new MasterEditorMenu());
 		}
 	}
 
@@ -320,7 +322,6 @@ class ChartConverterState extends MusicBeatState
 				openPicker();
 			if (controls.BACK)
 				goBack();
-				MusicBeatState.switchState(new MasterEditorMenu());
 		} else {
 			if (controls.UI_UP_P)
 				moveBrowserSel(-1);
@@ -331,7 +332,6 @@ class ChartConverterState extends MusicBeatState
 				activate(browserSel);
 			if (controls.BACK)
 				goBack();
-				MusicBeatState.switchState(new MasterEditorMenu());
 		}
 
 		super.update(elapsed);
