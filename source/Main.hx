@@ -46,8 +46,8 @@ class Main extends Sprite
 		startFullscreen: false // if the game should start at fullscreen mode
 	};
 
+	public static var fpsBG:Sprite;
 	public static var fpsVar:FPSCounter;
-
 
 	#if mobile
 	public static final platform:String = "Phones";
