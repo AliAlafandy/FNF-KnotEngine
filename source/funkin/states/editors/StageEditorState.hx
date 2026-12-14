@@ -81,9 +81,7 @@ class StageEditorState extends MusicBeatState
 		Paths.clearStoredMemory();
 		Paths.clearUnusedMemory();
 
-		super.create();
-
-		camGame = FlxG.camera;
+		camGame = initKnotCamera();
 		camHUD = new FlxCamera();
 		camHUD.bgColor.alpha = 0;
 		FlxG.cameras.add(camHUD, false);
@@ -133,6 +131,8 @@ class StageEditorState extends MusicBeatState
 		addTouchPad('LEFT_FULL', 'CHARACTER_EDITOR');
 		addTouchPadCamera();
 		#end
+
+		super.create();
 	}
 
 	function charByName(name:String):Character
@@ -264,7 +264,8 @@ class StageEditorState extends MusicBeatState
 		add(targetTxt);
 
 		var names:Array<String> = ['Opponent', 'Boyfriend', 'Girlfriend'];
-		for (i in 0...focusTargets.length) {
+		for (i in 0...focusTargets.length)
+		{
 			var idx:Int = i;
 			var btn:FlxUIButton = makeButton(30 + (95 * i), FlxG.height - 32, names[i], 90, function() selectChar(idx));
 			btn.scrollFactor.set();
@@ -306,7 +307,8 @@ class StageEditorState extends MusicBeatState
 		for (i in 0...focusButtons.length)
 			focusButtons[i].color = (i == index) ? FlxColor.LIME : FlxColor.WHITE;
 
-		if(index > -1) {
+		if(index > -1)
+		{
 			var point = focusOnTarget(focusTargets[index]);
 			camFollow.setPosition(point.x, point.y);
 			FlxG.camera.target = camFollow;
@@ -641,7 +643,9 @@ class StageEditorState extends MusicBeatState
 				loadStageLua();
 				reloadCharacters();
 				reloadStageDropDown();
-			} else {
+			}
+			else
+			{
 				FlxG.sound.play(Paths.sound('cancelMenu'));
 				reloadStageDropDown();
 			}
@@ -1185,7 +1189,8 @@ class StageLuaPreview
 
 		var call:EReg = ~/([A-Za-z_][A-Za-z0-9_]*)\s*\(([^()]*)\)/;
 		var rest:String = code;
-		while(call.match(rest)) {
+		while(call.match(rest))
+		{
 			try { run(call.matched(1), splitArgs(call.matched(2))); }
 			catch(e:Dynamic) { trace('Stage Lua preview: skipped ${call.matched(1)} ($e)'); }
 			rest = call.matchedRight();
