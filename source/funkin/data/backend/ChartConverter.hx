@@ -19,11 +19,24 @@ class ChartConverter
 	public static inline var SAVES_DIR:String = 'saves';
 
 	static var hidden:Array<String> = [];
+
+	static var legacyFamily:Array<String> = [
+		'FNF_LEGACY',
+		'FNF_LEGACY_NMV',
+		'FNF_LEGACY_PSYCH',
+		'FNF_LEGACY_FPS_PLUS',
+		'FNF_KADE',
+		'FNF_MARU',
+		'FNF_TROLL',
+		TARGET
+	];
+
 	static var friendly:Map<String, String> = [
 		'FNF_LEGACY' => 'Legacy',
-		'FNF_LEGACY_PSYCH' => 'Psych 0.x',
-		'FNF_PSYCH_V1' => 'Psych 1.0',
-		'FNF_VSLICE' => 'VSlice',
+		'FNF_LEGACY_PSYCH' => 'Psych 0.X',
+		'FNF_PSYCH_V1' => 'Psych 1.0.X',
+		'FNF_VSLICE' => 'V-Slice',
+		'FNF_LEGACY_NMV' => 'Nightmare Vision',
 		'FNF_KADE' => 'Kade',
 		'FNF_MARU' => 'Maru',
 		'FNF_TROLL' => 'Troll',
@@ -33,8 +46,7 @@ class ChartConverter
 	public static function getSources():Array<String>
 	{
 		var out:Array<String> = [];
-		for (f in FormatDetector.getList())
-		{
+		for (f in FormatDetector.getList()) {
 			var id:String = Std.string(f);
 			if (id != TARGET && !hidden.contains(id))
 				out.push(id);
@@ -71,27 +83,74 @@ class ChartConverter
 		#end
 	}
 
-	static function findMeta(chartPath:String, fmt:String):String
-	{
-		#if sys
-		if (fmt.indexOf('VSLICE') == -1)
-			return null;
+	static var diffNames:Array<String> = [
+		'easy',
+		'normal',
+		'hard',
+		/*'alio',
+		'etc...',*/
+		'erect',
+		'nightmare'
+	];
 
+	static function guessDiff(chartPath:String, fmt:String):String
+	{
+		if (!legacyFamily.contains(fmt))
+			return null;
+		var name:String = Path.withoutExtension(Path.withoutDirectory(chartPath)).toLowerCase();
+		var dash:Int = name.lastIndexOf('-');
+		if (dash == -1)
+			return null;
+		var suffix:String = name.substr(dash + 1);
+		return diffNames.contains(suffix) ? suffix : null;
+	}
+
+	static function findMetas(chartPath:String):Array<String>
+	{
+		var out:Array<String> = [];
+		#if sys
 		var dir:String = Path.directory(chartPath);
-		try
-		{
-			for (f in FileSystem.readDirectory(dir))
-				if (f.toLowerCase().indexOf('metadata') != -1 && Path.extension(f).toLowerCase() == 'json')
-					return Path.join([dir, f]);
+		for (d in [dir, Path.directory(dir)]) {
+			if (d == null || d == '' || !FileSystem.exists(d) || !FileSystem.isDirectory(d))
+				continue;
+			try {
+				for (f in FileSystem.readDirectory(d))
+				{
+					var full:String = Path.join([d, f]);
+					if (full != chartPath && f.toLowerCase().indexOf('meta') != -1 && Path.extension(f).toLowerCase() == 'json')
+					{
+						out.push(full);
+						break;
+					}
+				}
+			} catch (e:Dynamic) {}
 		}
-		catch (e:Dynamic) {}
 		#end
-		return null;
+		return out;
+	}
+
+	static function hasNotes(f:DynamicFormat):Bool
+	{
+		try {
+			var diffs:Array<String> = f.diffs;
+			if (diffs == null || diffs.length == 0)
+				return f.getNotes(null).length > 0;
+			for (d in diffs)
+				if (f.getNotes(d).length > 0)
+					return true;
+			return false;
+		} catch (e:Dynamic) {
+			return true;
+		}
 	}
 
 	/**
 	 * @param fmt       the format the user picked in the menu (a value from getSources())
 	 * @param chartPath the chart file picked from the device
+	 *
+	 * No per-format rules: the chart is read as exactly the picked format, and it only counts if it
+	 * parses and contains notes. Moonchart's detector is just used to give a hint when that fails,
+	 * because it can't tell similar formats apart (Knot is a Psych fork and matches many of them).
 	 */
 	public static function convert(fmt:String, chartPath:String):ConvertResult
 	{
@@ -103,28 +162,39 @@ class ChartConverter
 			return fail('File not found:\n$chartPath');
 
 		try {
-			var meta:String = findMeta(chartPath, fmt);
+			var metas:Array<String> = findMetas(chartPath);
+			var diff:String = guessDiff(chartPath, fmt);
+			var d:Dynamic = diff;
 
-			var files:Array<String> = [chartPath];
-			if (meta != null)
-				files.push(meta);
+			var attempts:Array<String> = metas.copy();
+			attempts.push(null);
 
-			var detected:Dynamic = null;
-			try {
-				detected = FormatDetector.findFormat(files);
+			var source:DynamicFormat = null;
+			var lastError:String = null;
+			for (m in attempts) {
+				try {
+					var inst:DynamicFormat = FormatDetector.createFormatInstance(cast fmt);
+					inst.fromFile(chartPath, m, d);
+					if (hasNotes(inst)) {
+						source = inst;
+						break;
+					}
+					lastError = 'no notes found';
+				} catch (e:Dynamic) {
+					lastError = Std.string(e);
+				}
 			}
-			catch (e:Dynamic) {}
 
-			if (detected != null && Std.string(detected) != fmt)
-				return fail('This file looks like a ${prettyName(Std.string(detected))} chart, not ${prettyName(fmt)}.\nPick the matching engine.');
-
-			var source:DynamicFormat = FormatDetector.createFormatInstance(cast fmt);
-			source.fromFile(chartPath, meta);
+			if (source == null)
+				return fail(readFailure(fmt, chartPath, metas, lastError));
 
 			var target:DynamicFormat = FormatDetector.createFormatInstance(cast TARGET);
-			target.fromFormat(source);
+			target.fromFormat(source, d);
 
 			var title:String = Path.withoutExtension(Path.withoutDirectory(chartPath));
+			if (diff != null && title.toLowerCase().endsWith('-' + diff))
+				title = title.substr(0, title.length - diff.length - 1);
+
 			var outDir:String = Path.join([SAVES_DIR, title]);
 			if (!FileSystem.exists(SAVES_DIR))
 				FileSystem.createDirectory(SAVES_DIR);
@@ -140,6 +210,26 @@ class ChartConverter
 		#else
 		return fail('Chart converter needs a sys target.');
 		#end
+	}
+
+	static function readFailure(fmt:String, chartPath:String, metas:Array<String>, err:String):String
+	{
+		var msg:String = 'Could not read this file as a ${prettyName(fmt)} chart.';
+
+		try {
+			var files:Array<String> = [chartPath].concat(metas);
+			var det:String = Std.string(FormatDetector.findFormat(files));
+			if (det != 'null' && det != fmt && det != TARGET)
+				msg += '\nIt looks like a ${prettyName(det)} chart, pick that engine instead.';
+			else
+				msg += '\nPick the engine this chart was made for.';
+		} catch (e:Dynamic) {
+			msg += '\nPick the engine this chart was made for.';
+		}
+
+		if (err != null && err != 'no notes found')
+			msg += '\n($err)';
+		return msg;
 	}
 
 	static inline function fail(msg:String):ConvertResult
