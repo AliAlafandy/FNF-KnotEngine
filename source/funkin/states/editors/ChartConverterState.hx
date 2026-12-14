@@ -51,12 +51,13 @@ class ChartConverterState extends MusicBeatState
 
 		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
 
-		switch (ClientPrefs.data.themes)
+		switch (ClientPrefs.data.themes) {
 			case 'Base Game':
 				bg.color = 0xFF353535;
 
 			case 'Knot Engine':
 				bg.color = 0xFF000035;
+		}
 
 		bg.screenCenter();
 		add(bg);
