@@ -96,7 +96,7 @@ class ChartConverterState extends MusicBeatState
 			changeSelection(0);
 
 		#if mobile
-		addTouchPad(UP_DOWN, A_B);
+		addTouchPad('UP_DOWN', 'A_B');
 		#end
 
 		super.create();
