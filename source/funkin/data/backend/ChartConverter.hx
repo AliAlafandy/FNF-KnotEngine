@@ -27,8 +27,8 @@ class ChartConverter
 		'FNF_LEGACY_FPS_PLUS',
 		'FNF_KADE',
 		'FNF_MARU',
-		'FNF_TROLL',
-		TARGET
+		'FNF_TROLL'
+		//, TARGET
 	];
 
 	static var friendly:Map<String, String> = [
