@@ -428,22 +428,22 @@ class StageEditorState extends MusicBeatState
 
 		tab_group.add(new FlxText(objX, 105, 100, 'Opponent:'));
 		camDadStepperX = new FlxUINumericStepper(objX, 122, 50, camValue(stageJson.camera_opponent, 0), -10000, 10000, 0);
-		camDadStepperY = new FlxUINumericStepper(objX + 50, 122, 50, camValue(stageJson.camera_opponent, 1), -10000, 10000, 0);
+		camDadStepperY = new FlxUINumericStepper(objX + 75, 122, 50, camValue(stageJson.camera_opponent, 1), -10000, 10000, 0);
 
 		tab_group.add(new FlxText(objX, 150, 100, 'Girlfriend:'));
 		camGfStepperX = new FlxUINumericStepper(objX, 167, 50, camValue(stageJson.camera_girlfriend, 0), -10000, 10000, 0);
-		camGfStepperY = new FlxUINumericStepper(objX + 50, 167, 50, camValue(stageJson.camera_girlfriend, 1), -10000, 10000, 0);
+		camGfStepperY = new FlxUINumericStepper(objX + 75, 167, 50, camValue(stageJson.camera_girlfriend, 1), -10000, 10000, 0);
 
 		tab_group.add(new FlxText(objX, 195, 100, 'Boyfriend:'));
 		camBfStepperX = new FlxUINumericStepper(objX, 212, 50, camValue(stageJson.camera_boyfriend, 0), -10000, 10000, 0);
-		camBfStepperY = new FlxUINumericStepper(objX + 50, 212, 50, camValue(stageJson.camera_boyfriend, 1), -10000, 10000, 0);
+		camBfStepperY = new FlxUINumericStepper(objX + 75, 212, 50, camValue(stageJson.camera_boyfriend, 1), -10000, 10000, 0);
 
 		tab_group.add(new FlxText(objX, 245, 100, 'Camera Data:'));
 		tab_group.add(new FlxText(objX, 265, 100, 'Zoom:'));
 		zoomStepper = new FlxUINumericStepper(objX, 282, 0.05, stageJson.defaultZoom, minZoom, maxZoom, 2);
 
-		tab_group.add(new FlxText(objX + 50, 265, 100, 'Speed:'));
-		cameraSpeedStepper = new FlxUINumericStepper(objX + 50, 282, 0.1, stageJson.camera_speed != null ? stageJson.camera_speed : 1, 0, 10, 2);
+		tab_group.add(new FlxText(objX + 75, 265, 100, 'Speed:'));
+		cameraSpeedStepper = new FlxUINumericStepper(objX + 75, 282, 0.1, stageJson.camera_speed != null ? stageJson.camera_speed : 1, 0, 10, 2);
 		FlxG.camera.followLerp = 0.04 * cameraSpeedStepper.value;
 
 		tab_group.add(saveButton);
