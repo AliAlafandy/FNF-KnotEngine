@@ -57,6 +57,9 @@ class FPSCounter extends TextField
 		width = FlxG.width;
 		multiline = true;
 		text = "FPS: ";
+		background = true;
+		backgroundColor = 0x000000;
+		backgroundAlpha = 0.6;
 
 		times = [];
 	}
