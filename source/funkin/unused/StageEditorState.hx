@@ -80,9 +80,7 @@ class StageEditorState extends MusicBeatState
 		Paths.clearStoredMemory();
 		Paths.clearUnusedMemory();
 
-		super.create();
-
-		camGame = FlxG.camera;
+		camGame = initKnotCamera();
 		camHUD = new FlxCamera();
 		camHUD.bgColor.alpha = 0;
 		FlxG.cameras.add(camHUD, false);
@@ -131,6 +129,8 @@ class StageEditorState extends MusicBeatState
 		addTouchPad('LEFT_FULL', 'CHARACTER_EDITOR');
 		addTouchPadCamera();
 		#end
+
+		super.create();
 	}
 
 	function charByName(name:String):Character
