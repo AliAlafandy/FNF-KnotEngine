@@ -316,9 +316,7 @@ class CharacterEditorState extends MusicBeatState
 		UI_characterbox.selected_tab_id = 'Character';
 	}
 
-	var onPixelBG:Bool = false;
-	var OFFSET_X:Float = 300;
-	function reloadBGs() {
+	/*function reloadBGs() {
 		var i:Int = bgLayer.members.length - 1;
 		while(i >= 0) {
 			var memb:FlxSprite = bgLayer.members[i];
@@ -330,60 +328,7 @@ class CharacterEditorState extends MusicBeatState
 			--i;
 		}
 		bgLayer.clear();
-		var playerXDifference = 0;
-		if(char.isPlayer) playerXDifference = 670;
-
-		if(onPixelBG) {
-			var playerYDifference:Float = 0;
-			if(char.isPlayer) {
-				playerXDifference += 200;
-				playerYDifference = 220;
-			}
-
-			var bgSky:BGSprite = new BGSprite('weeb/weebSky', OFFSET_X - (playerXDifference / 2) - 300, 0 - playerYDifference, 0.1, 0.1);
-			bgLayer.add(bgSky);
-			bgSky.antialiasing = false;
-
-			var repositionShit = -200 + OFFSET_X - playerXDifference;
-
-			var bgSchool:BGSprite = new BGSprite('weeb/weebSchool', repositionShit, -playerYDifference + 6, 0.6, 0.90);
-			bgLayer.add(bgSchool);
-			bgSchool.antialiasing = false;
-
-			var bgStreet:BGSprite = new BGSprite('weeb/weebStreet', repositionShit, -playerYDifference, 0.95, 0.95);
-			bgLayer.add(bgStreet);
-			bgStreet.antialiasing = false;
-
-			var widShit = Std.int(bgSky.width * 6);
-			var bgTrees:FlxSprite = new FlxSprite(repositionShit - 380, -800 - playerYDifference);
-			bgTrees.frames = Paths.getPackerAtlas('weeb/weebTrees');
-			bgTrees.animation.add('treeLoop', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], 12);
-			bgTrees.animation.play('treeLoop');
-			bgTrees.scrollFactor.set(0.85, 0.85);
-			bgLayer.add(bgTrees);
-			bgTrees.antialiasing = false;
-
-			bgSky.setGraphicSize(widShit);
-			bgSchool.setGraphicSize(widShit);
-			bgStreet.setGraphicSize(widShit);
-			bgTrees.setGraphicSize(Std.int(widShit * 1.4));
-
-			bgSky.updateHitbox();
-			bgSchool.updateHitbox();
-			bgStreet.updateHitbox();
-			bgTrees.updateHitbox();
-			changeBGbutton.text = "Regular BG";
-		} else {
-			var bg:BGSprite = new BGSprite('stageback', -600 + OFFSET_X - playerXDifference, -300, 0.9, 0.9);
-			bgLayer.add(bg);
-
-			var stageFront:BGSprite = new BGSprite('stagefront', -650 + OFFSET_X - playerXDifference, 500, 0.9, 0.9);
-			stageFront.setGraphicSize(Std.int(stageFront.width * 1.1));
-			stageFront.updateHitbox();
-			bgLayer.add(stageFront);
-			changeBGbutton.text = "Pixel BG";
-		}
-	}
+	}*/
 
 	var ghostAlpha:Float = 0.6;
 	function addGhostUI()
@@ -1246,10 +1191,16 @@ class CharacterEditorState extends MusicBeatState
 	}
 
 	final assetFolder = 'week1';  //load from assets/week1/
+	final pixelFolder = 'week6'; //load from assets/week6/
+	var onPixelBG:Bool = false;
 	inline function loadBG()
 	{
 		var lastLoaded = Paths.currentLevel;
-		Paths.currentLevel = assetFolder;
+
+		if (onPixelBG)
+			Paths.currentLevel = pixelFolder;
+		else
+			Paths.currentLevel = assetFolder;
 
 		/////////////
 		// bg data //
@@ -1257,18 +1208,79 @@ class CharacterEditorState extends MusicBeatState
 		#if !BASE_GAME_FILES
 		camEditor.bgColor = 0xFF666666;
 		#else
-		var bg:BGSprite = new BGSprite('stageback', -600, -200, 0.9, 0.9);
-		add(bg);
+		if (onPixelBG) {
+			var bgSky:BGSprite = new BGSprite('weeb/weebSky', 0, 0, 0.1, 0.1);
+			add(bgSky);
+			bgSky.antialiasing = false;
 
-		var stageFront:BGSprite = new BGSprite('stagefront', -650, 600, 0.9, 0.9);
-		stageFront.setGraphicSize(Std.int(stageFront.width * 1.1));
-		stageFront.updateHitbox();
-		add(stageFront);
+			var repositionShit = -200;
+
+			var bgSchool:BGSprite = new BGSprite('weeb/weebSchool', repositionShit, 0, 0.6, 0.90);
+			add(bgSchool);
+			bgSchool.antialiasing = false;
+
+			var bgStreet:BGSprite = new BGSprite('weeb/weebStreet', repositionShit, 0, 0.95, 0.95);
+			add(bgStreet);
+			bgStreet.antialiasing = false;
+
+			var widShit = Std.int(bgSky.width * PlayState.daPixelZoom);
+			if(!ClientPrefs.data.lowQuality) {
+				var fgTrees:BGSprite = new BGSprite('weeb/weebTreesBack', repositionShit + 170, 130, 0.9, 0.9);
+				fgTrees.setGraphicSize(Std.int(widShit * 0.8));
+				fgTrees.updateHitbox();
+				add(fgTrees);
+				fgTrees.antialiasing = false;
+			}
+
+			var bgTrees:FlxSprite = new FlxSprite(repositionShit - 380, -800);
+			bgTrees.frames = Paths.getPackerAtlas('weeb/weebTrees');
+			bgTrees.animation.add('treeLoop', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], 12);
+			bgTrees.animation.play('treeLoop');
+			bgTrees.scrollFactor.set(0.85, 0.85);
+			add(bgTrees);
+			bgTrees.antialiasing = false;
+
+			if(!ClientPrefs.data.lowQuality) {
+				var treeLeaves:BGSprite = new BGSprite('weeb/petals', repositionShit, -40, 0.85, 0.85, ['PETALS ALL'], true);
+				treeLeaves.setGraphicSize(widShit);
+				treeLeaves.updateHitbox();
+				add(treeLeaves);
+				treeLeaves.antialiasing = false;
+			}
+
+			bgSky.setGraphicSize(widShit);
+			bgSchool.setGraphicSize(widShit);
+			bgStreet.setGraphicSize(widShit);
+			bgTrees.setGraphicSize(Std.int(widShit * 1.4));
+
+			bgSky.updateHitbox();
+			bgSchool.updateHitbox();
+			bgStreet.updateHitbox();
+			bgTrees.updateHitbox();
+
+			changeBGbutton.text = "Regular BG";
+		} else {
+			var bg:BGSprite = new BGSprite('stageback', -600, -200, 0.9, 0.9);
+			add(bg);
+
+			var stageFront:BGSprite = new BGSprite('stagefront', -650, 600, 0.9, 0.9);
+			stageFront.setGraphicSize(Std.int(stageFront.width * 1.1));
+			stageFront.updateHitbox();
+			add(stageFront);
+
+			changeBGbutton.text = "Pixel BG";
+		}
 		#end
 
-		dadPosition.set(100, 100);
-		bfPosition.set(770, 100);
-		gfPosition.set(400, 130);
+		if (onPixelBG) {
+			dadPosition.set(100, 100);
+			bfPosition.set(970, 320);
+			gfPosition.set(580, 430);
+		} else {
+			dadPosition.set(100, 100);
+			bfPosition.set(770, 100);
+			gfPosition.set(400, 130);
+		}
 		/////////////
 
 		Paths.currentLevel = lastLoaded;
