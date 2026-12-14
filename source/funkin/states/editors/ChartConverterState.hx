@@ -25,6 +25,16 @@ class ChartConverterState extends MusicBeatState
 	static inline var ROWS:Int = 11;
 	static inline var ROW_H:Int = 40;
 
+	var sources:Array<String> = [
+		'FNF_LEGACY',
+		'FNF_LEGACY_PSYCH',
+		'FNF_PSYCH_V1',
+		'FNF_VSLICE',
+		'FNF_LEGACY_NMV',
+		'FNF_KADE',
+		'FNF_LEGACY_FPS_PLUS'
+	];
+
 	var mode:Int = 0;
 
 	var sources:Array<String> = [];
@@ -72,11 +82,11 @@ class ChartConverterState extends MusicBeatState
 			add(grid);
 		}
 
-		sources = ChartConverter.getSources();
 		rootDir = ChartConverter.getRootDir();
 
 		grpMenu = new FlxTypedGroup<Alphabet>();
 		add(grpMenu);
+
 		for (i in 0...sources.length) {
 			var item:Alphabet = new Alphabet(90, 320, 'From ' + ChartConverter.prettyName(sources[i]), true);
 			item.isMenuItem = true;
