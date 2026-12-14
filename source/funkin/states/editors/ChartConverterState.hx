@@ -2,14 +2,20 @@ package funkin.states.editors;
 
 import flixel.FlxG;
 import flixel.FlxSprite;
+import flixel.addons.display.FlxBackdrop;
+import flixel.addons.display.FlxGridOverlay;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
+
 import haxe.io.Path;
 
 #if sys
 import sys.FileSystem;
 #end
+
+import lime.ui.FileDialog;
+import lime.ui.FileDialogType;
 
 import funkin.data.objects.Alphabet;
 import funkin.data.backend.ChartConverter;
@@ -44,29 +50,38 @@ class ChartConverterState extends MusicBeatState
 		#end
 
 		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
-		
-		switch (ClientPrefs.data.themes) {
+
+		switch (ClientPrefs.data.themes)
 			case 'Base Game':
 				bg.color = 0xFF353535;
 
 			case 'Knot Engine':
 				bg.color = 0xFF000035;
-		}
 
 		bg.screenCenter();
 		add(bg);
+
+		if (ClientPrefs.data.lowQuality == false)
+		{
+			grid = new FlxBackdrop(FlxGridOverlay.createGrid(80, 80, 160, 160, true, 0x33FFFFFF, 0x0));
+			grid.velocity.set(40, 40);
+			grid.scrollFactor.set(0, 0);
+			grid.alpha = 0;
+			FlxTween.tween(grid, {alpha: 1}, 0.5, {ease: FlxEase.quadOut});
+			add(grid);
+		}
 
 		sources = ChartConverter.getSources();
 		rootDir = ChartConverter.getRootDir();
 
 		grpMenu = new FlxTypedGroup<Alphabet>();
 		add(grpMenu);
-		for (i in 0...sources.length)
-		{
+		for (i in 0...sources.length) {
 			var item:Alphabet = new Alphabet(90, 320, 'From ' + ChartConverter.prettyName(sources[i]), true);
 			item.isMenuItem = true;
 			item.targetY = i - curSelected;
 			grpMenu.add(item);
+			item.snapToPosition();
 		}
 
 		descBox = new FlxSprite(0, FlxG.height - 100).makeGraphic(FlxG.width, 100, FlxColor.BLACK);
@@ -108,25 +123,30 @@ class ChartConverterState extends MusicBeatState
 			return;
 
 		curSelected += change;
+
 		if (curSelected < 0)
 			curSelected = sources.length - 1;
 		if (curSelected >= sources.length)
 			curSelected = 0;
 
 		var bullShit:Int = 0;
-		for (item in grpMenu.members)
-		{
+		for (item in grpMenu.members) {
 			item.targetY = bullShit - curSelected;
 			bullShit++;
+
 			item.alpha = 0.6;
+			// item.setGraphicSize(Std.int(item.width * 0.8));
+
 			if (item.targetY == 0)
 				item.alpha = 1;
+				// item.setGraphicSize(Std.int(item.width));
 		}
 
 		descText.color = FlxColor.WHITE;
 		descText.text = ChartConverter.describe(sources[curSelected]);
+
 		if (change != 0)
-			FlxG.sound.play(Paths.sound('scrollMenu'));
+			FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
 	}
 
 	function setMode(m:Int)
@@ -141,6 +161,41 @@ class ChartConverterState extends MusicBeatState
 		grpRows.visible = !menu;
 		if (menu)
 			grpRows.clear();
+	}
+
+	function openPicker()
+	{
+		if (sources.length < 1)
+			return;
+
+		FlxG.sound.play(Paths.sound('confirmMenu'));
+
+		var opened:Bool = false;
+		try
+		{
+			var dialog:FileDialog = new FileDialog();
+			dialog.onSelect.add(function(path:String) finishConvert(path));
+			dialog.onCancel.add(function()
+			{
+				descText.color = FlxColor.GRAY;
+				descText.text = 'No file selected.';
+			});
+			opened = dialog.browse(FileDialogType.OPEN, null, null, 'Select a chart file');
+		}
+		catch (e:Dynamic) {}
+
+		if (!opened)
+			openBrowser();
+	}
+
+	function finishConvert(path:String)
+	{
+		var res = ChartConverter.convert(sources[curSelected], path);
+		setMode(0);
+		changeSelection(0);
+		descText.color = res.success ? FlxColor.LIME : FlxColor.RED;
+		descText.text = res.message;
+		FlxG.sound.play(Paths.sound(res.success ? 'confirmMenu' : 'cancelMenu'));
 	}
 
 	function openBrowser()
@@ -229,25 +284,17 @@ class ChartConverterState extends MusicBeatState
 			return;
 
 		var path:String = Path.join([curDir, names[idx]]);
-		if (dirFlags[idx])
-		{
+		if (dirFlags[idx]) {
 			FlxG.sound.play(Paths.sound('scrollMenu'));
 			loadDir(path);
 			return;
 		}
 
-		var res = ChartConverter.convert(sources[curSelected], path);
-		setMode(0);
-		changeSelection(0);
-		descText.color = res.success ? FlxColor.LIME : FlxColor.RED;
-		descText.text = res.message;
-		FlxG.sound.play(Paths.sound(res.success ? 'confirmMenu' : 'cancelMenu'));
+		finishConvert(path);
 	}
 
 	function goBack()
 	{
-		FlxG.sound.play(Paths.sound('cancelMenu'));
-
 		if (mode == 1) {
 			var parent:String = Path.addTrailingSlash(Path.directory(Path.removeTrailingSlashes(curDir)));
 			if (curDir == rootDir || parent.length < 1 || parent == curDir)
@@ -258,8 +305,6 @@ class ChartConverterState extends MusicBeatState
 				loadDir(parent);
 			return;
 		}
-
-		MusicBeatState.switchState(new MasterEditorMenu());
 	}
 
 	override function update(elapsed:Float)
@@ -271,9 +316,10 @@ class ChartConverterState extends MusicBeatState
 				changeSelection(1);
 
 			if (controls.ACCEPT)
-				openBrowser();
+				openPicker();
 			if (controls.BACK)
 				goBack();
+				MusicBeatState.switchState(new MasterEditorMenu());
 		} else {
 			if (controls.UI_UP_P)
 				moveBrowserSel(-1);
@@ -284,6 +330,7 @@ class ChartConverterState extends MusicBeatState
 				activate(browserSel);
 			if (controls.BACK)
 				goBack();
+				MusicBeatState.switchState(new MasterEditorMenu());
 		}
 
 		super.update(elapsed);
