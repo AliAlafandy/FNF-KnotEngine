@@ -63,7 +63,7 @@ class ChartConverter
 	public static function getRootDir():String
 	{
 		#if android
-		return StorageUtil.getStorageDirectory;
+		return StorageUtil.getStorageDirectory();
 		#elseif ios
 		return Path.addTrailingSlash(lime.system.System.documentsDirectory);
 		#else
