@@ -28,7 +28,6 @@ class MainMenuState extends MusicBeatState
 		'freeplay',
 		#if MODS_ALLOWED
 		'mods',
-		'mod_editor',
 		#end
 		#if ACHIEVEMENTS_ALLOWED
 		'awards',
@@ -107,8 +106,7 @@ class MainMenuState extends MusicBeatState
 			var offset:Float = 108 - (Math.max(optionShit.length, 4) - 4) * 80;
 			var menuItem:FlxSprite = new FlxSprite(0, (i * 140) + offset);
 			menuItem.antialiasing = ClientPrefs.data.antialiasing;
-			// Reuse the existing Mods artwork until a dedicated Mod Editor atlas is added.
-			var menuAsset:String = optionShit[i] == 'mod_editor' ? 'mods' : optionShit[i];
+			var menuAsset:String = optionShit[i];
 			menuItem.frames = Paths.getSparrowAtlas('mainmenu/menu_' + menuAsset);
 			menuItem.animation.addByPrefix('idle', menuAsset + " basic", 24);
 			menuItem.animation.addByPrefix('selected', menuAsset + " white", 24);
