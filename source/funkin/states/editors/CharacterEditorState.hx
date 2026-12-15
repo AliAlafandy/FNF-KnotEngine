@@ -127,6 +127,7 @@ class CharacterEditorState extends MusicBeatState
 			onPixelBG = !onPixelBG;
 			reloadBGs();
 		});
+		changeBGbutton.text = onPixelBG ? "Regular BG" : "Pixel BG";
 		changeBGbutton.cameras = [camHUD];
 
 		healthBar = new Bar(30, FlxG.height - 75);
@@ -333,6 +334,20 @@ class CharacterEditorState extends MusicBeatState
 			--i;
 		}
 		bgLayer.clear();
+
+		loadBG();
+
+		if(silhouettes != null && silhouettes.members.length >= 3)
+		{
+			silhouettes.members[0].setPosition(dadPosition.x, dadPosition.y);
+			silhouettes.members[1].setPosition(bfPosition.x, bfPosition.y + 350);
+			silhouettes.members[2].setPosition(gfPosition.x - 80, gfPosition.y + 180);
+		}
+
+		if(character != null) {
+			updateCharacterPositions();
+			updatePointerPos(false);
+		}
 	}
 
 	var ghostAlpha:Float = 0.6;
@@ -1261,20 +1276,18 @@ class CharacterEditorState extends MusicBeatState
 			bgSchool.updateHitbox();
 			bgStreet.updateHitbox();
 			bgTrees.updateHitbox();
-
-			changeBGbutton.text = "Regular BG";
 		} else {
 			var bg:BGSprite = new BGSprite('stageback', -600, -200, 0.9, 0.9);
-			add(bg);
+			bgLayer.add(bg);
 
 			var stageFront:BGSprite = new BGSprite('stagefront', -650, 600, 0.9, 0.9);
 			stageFront.setGraphicSize(Std.int(stageFront.width * 1.1));
 			stageFront.updateHitbox();
-			add(stageFront);
-
-			changeBGbutton.text = "Pixel BG";
+			bgLayer.add(stageFront);
 		}
 		#end
+
+		if (changeBGbutton != null) changeBGbutton.text = onPixelBG ? "Regular BG" : "Pixel BG";
 
 		if (onPixelBG) {
 			dadPosition.set(100, 100);
