@@ -1,7 +1,6 @@
 package funkin.states.editors;
 
 import funkin.data.backend.WeekData;
-
 import funkin.data.objects.Character;
 
 import flixel.addons.display.FlxBackdrop;
@@ -15,12 +14,14 @@ class MasterEditorMenu extends MusicBeatState
 	var options:Array<String> = [
 		'Chart Editor',
 		'Character Editor',
+		'Stage Editor',
 		'Week Editor',
 		'Menu Character Editor',
 		'Dialogue Editor',
 		'Dialogue Portrait Editor',
 		'Note Splash Debug',
-		'Credit Editor'
+		'Credit Editor',
+		'Chart Converter'
 	];
 	private var grpTexts:FlxTypedGroup<Alphabet>;
 	private var directories:Array<String> = [null];
@@ -64,8 +65,10 @@ class MasterEditorMenu extends MusicBeatState
 
 		for (i in 0...options.length)
 		{
-			var leText:Alphabet = new Alphabet(90, 320, options[i], true);
-			leText.isMenuItem = true;
+			// var leText:Alphabet = new Alphabet(90, 320, options[i], true);
+			var leText:Alphabet = new Alphabet(0, 320, options[i], true);
+			// leText.isMenuItem = true;
+			leText.isMenuItemCentered = true;
 			leText.targetY = i;
 			grpTexts.add(leText);
 			leText.snapToPosition();
@@ -139,6 +142,8 @@ class MasterEditorMenu extends MusicBeatState
 					LoadingState.loadAndSwitchState(new ChartingState(), false);
 				case 'Character Editor':
 					LoadingState.loadAndSwitchState(new CharacterEditorState(Character.DEFAULT_CHARACTER, false));
+				case 'Stage Editor':
+					LoadingState.loadAndSwitchState(new StageEditorState());
 				case 'Credit Editor':
 					LoadingState.loadAndSwitchState(new CreditEditorState());
 				case 'Dialogue Editor':
@@ -151,6 +156,8 @@ class MasterEditorMenu extends MusicBeatState
 					MusicBeatState.switchState(new NoteSplashDebugState());
 				case 'Week Editor':
 					MusicBeatState.switchState(new WeekEditorState());
+				case 'Chart Converter':
+					MusicBeatState.switchState(new ChartConverterState());
 			}
 			FlxG.sound.music.volume = 0;
 			FreeplayState.destroyFreeplayVocals();

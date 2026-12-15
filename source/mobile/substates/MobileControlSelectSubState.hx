@@ -333,7 +333,7 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 			receptor.postAddedToGroup();
 			receptor.x = mobilePlayerLaneX(i) - 75;
 			if(i > 1) receptor.x = mobilePlayerLaneX(i) + 75;
-			receptor.y = FlxG.height - receptor.height - 95;
+			receptor.y = FlxG.height - receptor.height - 90; // 95
 			receptor.alpha = 1;
 			receptor.visible = true;
 			receptor.cameras = [ui];

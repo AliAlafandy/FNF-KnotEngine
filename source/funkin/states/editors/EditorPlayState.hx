@@ -115,7 +115,7 @@ class EditorPlayState extends MusicBeatSubstate
 			bg.color = 0xFF101010;
 		}
 
-		bg.alpha = 0.9;
+		// bg.alpha = 0.9;
 		add(bg);
 
 		if (ClientPrefs.data.lowQuality == false)
@@ -626,6 +626,9 @@ class EditorPlayState extends MusicBeatSubstate
 
 			babyArrow.alpha = targetAlpha;
 
+			strumLineNotes.add(babyArrow);
+			babyArrow.postAddedToGroup();
+
 			if (player == 1) {
 				playerStrums.add(babyArrow);
 			} else {
@@ -647,7 +650,7 @@ class EditorPlayState extends MusicBeatSubstate
 				babyArrow.updateHitbox();
 				babyArrow.x = mobilePlayerLaneX(i) - 75;
 				if(i > 1) babyArrow.x = mobilePlayerLaneX(i) + 75;
-				babyArrow.y = FlxG.height - babyArrow.height - 95;
+				babyArrow.y = FlxG.height - babyArrow.height - 90; // 95
 			} else if (useMobileLayout && player < 1) {
 				babyArrow.scale.set(0.4, 0.4);
 				babyArrow.updateHitbox();

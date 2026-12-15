@@ -6,11 +6,13 @@ class MobileControls extends FlxTypedSpriteGroup<MobileInputManager>
 {
 	public var touchPad:TouchPad = new TouchPad('NONE', 'NONE', NONE);
 	public var hitbox:Hitbox = new Hitbox(NONE);
+	public var official:ExtraOfficial = new ExtraOfficial(NONE);
 
 	public function new(?forceType:Int, ?extra:Bool = true)
 	{
 		super();
 		MobileData.forcedMode = forceType;
+
 		switch (MobileData.mode)
 		{
 			case 0: // RIGHT_FULL
@@ -21,16 +23,17 @@ class MobileControls extends FlxTypedSpriteGroup<MobileInputManager>
 				initControler(2, extra);
 			case 3: // HITBOX
 				initControler(3, extra);
-			case 4: // OFFICIAL: use the receptor touch controls instead of a virtual pad.
+			case 4: // OFFICIAL
+				initControler(4, extra);
 		}
+
 		alpha = ClientPrefs.data.controlsAlpha;
 	}
 
 	private function initControler(controlMode:Int = 0, ?extra:Bool = true):Void
 	{
 		var extraAction = MobileData.extraActions.get(ClientPrefs.data.extraButtons);
-		if (!extra)
-			extraAction = NONE;
+		if (!extra) extraAction = NONE;
 		switch (controlMode)
 		{
 			case 0:
@@ -49,6 +52,10 @@ class MobileControls extends FlxTypedSpriteGroup<MobileInputManager>
 				hitbox = new Hitbox(extraAction);
 				hitbox = MobileData.setButtonsColors(hitbox);
 				add(hitbox);
+			case 4:
+				official = new ExtraOfficial(extraAction);
+				// official = MobileData.setButtonsColors(official);
+				add(official);
 		}
 	}
 
@@ -56,17 +63,21 @@ class MobileControls extends FlxTypedSpriteGroup<MobileInputManager>
 	{
 		super.destroy();
 
-		if (touchPad != null)
-		{
+		if (touchPad != null) {
 			touchPad = FlxDestroyUtil.destroy(touchPad);
 			touchPad = null;
 		}
 
-		if (hitbox != null)
-		{
+		if (hitbox != null) {
 			hitbox = FlxDestroyUtil.destroy(hitbox);
 			hitbox = null;
 		}
+
+		if (official != null) {
+			official = FlxDestroyUtil.destroy(official);
+			official = null;
+		}
+
 		MobileData.forcedMode = null;
 	}
 }
