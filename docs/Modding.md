@@ -43,3 +43,46 @@ lime build windows -release
 ```
 
 速度改善のために、スクリプトの `onUpdate` 内で毎フレームのファイル読み込み、画像生成、大量の検索処理を行わないでください。素材は `onCreate` または `onEventPushed` で準備し、毎フレームは状態更新だけにするのが安全です。
+
+## スクリプト編集とテストプレイ
+
+Modを一覧表示します。
+
+```bash
+python3 tools/mod_workbench.py list
+```
+
+既存ファイルを環境変数で指定したエディタで開きます。`KNOT_EDITOR`、`VISUAL`、`EDITOR` の順に使い、未指定時はOSの標準エディタを使います。
+
+```bash
+python3 tools/mod_workbench.py edit MyMod scripts/MyMod.lua
+python3 tools/mod_workbench.py edit MyMod pack.json
+```
+
+新しいスクリプトを作成して、そのまま編集画面を開きます。
+
+```bash
+python3 tools/mod_workbench.py new-script MyMod gameplay --language lua
+python3 tools/mod_workbench.py new-script MyMod gameplay --language hscript
+```
+
+`--no-open` を付けるとファイルだけ作成します。
+
+```bash
+python3 tools/mod_workbench.py new-script MyMod events --language lua --no-open
+```
+
+Modを有効化し、現在のOS向けにデバッグビルドして起動します。
+
+```bash
+python3 tools/mod_workbench.py test MyMod
+```
+
+ターゲットやビルド種別を指定することもできます。
+
+```bash
+python3 tools/mod_workbench.py test MyMod --target windows --debug
+python3 tools/mod_workbench.py test MyMod --target linux --release
+```
+
+テストコマンドは `modsList.txt` に対象Modを有効化するエントリを追加してから `lime test` を実行します。Lime/Haxeがインストールされている開発環境で使用してください。
