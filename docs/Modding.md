@@ -1,88 +1,42 @@
 # KnotEngine Mod作成ガイド
 
-## 雛形の生成
+KnotEngineにはゲーム内のMod Editorがあります。外部のPythonツールは必要ありません。
 
-リポジトリのルートで次を実行します。
+## Mod Editorを開く
 
-```bash
-python3 tools/create_mod.py MyMod
-```
+1. メインメニューから `Editors` を開く
+2. `Mod Editor` を選択する
+3. 左右キーで対象Modを選択する
+4. 上下キーで編集するファイルを選択する
+5. Enterでテキスト編集を開始する
 
-`mods/MyMod/` に `pack.json`、`README.md`、Mod用フォルダ、Lua/HScriptの最小スクリプトが作られます。生成するスクリプトを選ぶ場合は次のようにします。
+編集対象はLua、HScript、JSON、TXT、XML、シェーダーなどです。保存は `Ctrl+S`、戻るときも未保存内容を自動保存します。
 
-```bash
-python3 tools/create_mod.py MyMod --script lua
-python3 tools/create_mod.py MyMod --script hscript
-python3 tools/create_mod.py MyMod --script none
-python3 tools/create_mod.py MyMod --script both --zip
-```
+## テストプレイ
 
-既存フォルダを作り直す場合だけ `--force` を指定してください。
+Mod Editorで `F5` を押すと、現在選択中のModを有効化してメインメニューへ戻ります。そこからFreeplayまたはStoryを選択して、ゲーム内で変更を確認できます。
 
-## ファイルの配置
+## Modのファイル配置
 
-Modはベースゲームのファイルを上書きする形式です。例えば、次のファイルを置くと対応するゲームデータとして読み込まれます。
+Modはベースゲームのファイルを上書きする形式です。
 
 - `images/`: 画像・スプライト
-- `songs/<song>/`: 楽曲データ
+- `songs/<song>/`: 楽曲データ・チャート
 - `data/`: チャート、イベントなどのデータ
 - `weeks/`: Week定義
 - `scripts/`: LuaまたはHScript
 - `stages/`: ステージデータ
 - `sounds/`, `music/`, `videos/`, `shaders/`, `fonts/`: 各種素材
 
-Modはゲーム内のModsメニューから有効化します。`pack.json` の `runsGlobally` を `true` にすると、曲専用ではなくグローバルModとして扱われます。毎フレーム呼ばれる `onUpdate` は重い処理を避け、必要な処理だけを実行してください。
+Modはゲーム内のModsメニューから有効化できます。`pack.json` の `runsGlobally` を `true` にするとグローバルModとして扱われます。
 
-## 速度について
+## スクリプト作成
 
-リリースビルドではHaxeのAnalyzer最適化を有効にしています。開発中はデバッグビルドを使い、配布時はリリースビルドを使ってください。
+Mod Editorで `scripts/` フォルダに移動し、既存のスクリプトを編集します。新規ファイル作成は、OSのファイル管理画面でModの `scripts/` フォルダに `.lua` または `.hx` ファイルを作成し、ゲーム内Mod Editorで開いて編集できます。
 
-```bash
-lime test windows -debug
-lime build windows -release
-```
+テンプレートと利用可能なフックは以下を参照してください。
 
-速度改善のために、スクリプトの `onUpdate` 内で毎フレームのファイル読み込み、画像生成、大量の検索処理を行わないでください。素材は `onCreate` または `onEventPushed` で準備し、毎フレームは状態更新だけにするのが安全です。
+- `docs/TemplateScript.lua`
+- `docs/TemplateScript.hx`
 
-## スクリプト編集とテストプレイ
-
-Modを一覧表示します。
-
-```bash
-python3 tools/mod_workbench.py list
-```
-
-既存ファイルを環境変数で指定したエディタで開きます。`KNOT_EDITOR`、`VISUAL`、`EDITOR` の順に使い、未指定時はOSの標準エディタを使います。
-
-```bash
-python3 tools/mod_workbench.py edit MyMod scripts/MyMod.lua
-python3 tools/mod_workbench.py edit MyMod pack.json
-```
-
-新しいスクリプトを作成して、そのまま編集画面を開きます。
-
-```bash
-python3 tools/mod_workbench.py new-script MyMod gameplay --language lua
-python3 tools/mod_workbench.py new-script MyMod gameplay --language hscript
-```
-
-`--no-open` を付けるとファイルだけ作成します。
-
-```bash
-python3 tools/mod_workbench.py new-script MyMod events --language lua --no-open
-```
-
-Modを有効化し、現在のOS向けにデバッグビルドして起動します。
-
-```bash
-python3 tools/mod_workbench.py test MyMod
-```
-
-ターゲットやビルド種別を指定することもできます。
-
-```bash
-python3 tools/mod_workbench.py test MyMod --target windows --debug
-python3 tools/mod_workbench.py test MyMod --target linux --release
-```
-
-テストコマンドは `modsList.txt` に対象Modを有効化するエントリを追加してから `lime test` を実行します。Lime/Haxeがインストールされている開発環境で使用してください。
+毎フレーム呼ばれる `onUpdate` では、ファイル読み込みや大量の検索処理を避けてください。初期化は `onCreate`、イベント用素材の準備は `onEventPushed` で行うと軽く動作します。
