@@ -10,7 +10,33 @@ if (-not (Get-Command haxelib -ErrorAction SilentlyContinue)) {
     throw 'haxelib was not found in PATH. Reopen PowerShell after installing Haxe.'
 }
 
-$root = Split-Path -Parent $PSScriptRoot
+$root = $null
+$scriptDirectory = $PSScriptRoot
+
+# $PSScriptRoot is empty when the script body is pasted into PowerShell or
+# evaluated through a pipe. Fall back to the current directory in that case.
+if ([string]::IsNullOrWhiteSpace($scriptDirectory)) {
+    $invokedPath = $MyInvocation.MyCommand.Path
+    if (-not [string]::IsNullOrWhiteSpace($invokedPath)) {
+        $scriptDirectory = Split-Path -Parent $invokedPath
+    }
+}
+
+if (-not [string]::IsNullOrWhiteSpace($scriptDirectory)) {
+    $root = Split-Path -Parent $scriptDirectory
+}
+else {
+    $currentDirectory = (Get-Location).Path
+    if (Test-Path (Join-Path $currentDirectory 'Project.xml')) {
+        $root = $currentDirectory
+    }
+    elseif (Test-Path (Join-Path (Split-Path -Parent $currentDirectory) 'Project.xml')) {
+        $root = Split-Path -Parent $currentDirectory
+    }
+    else {
+        throw 'Could not find KnotEngine root. Run this script from the repository root or setup folder.'
+    }
+}
 Set-Location $root
 
 function Invoke-Haxelib {
