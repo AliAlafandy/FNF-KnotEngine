@@ -3,7 +3,6 @@ package funkin.states;
 import funkin.states.editors.ChartingState;
 
 import funkin.data.backend.WeekData;
-import funkin.data.backend.MenuSlide;
 import funkin.data.backend.Highscore;
 import funkin.data.backend.Song;
 
@@ -245,24 +244,39 @@ class FreeplayState extends MusicBeatState
 			if (songTransitionStarted) return;
 			songTransitionStarted = true;
 
-			// Only the items that are actually on screen are animated. Hidden ones are
-			// skipped, and the icons fade WITH their text (before, the text faded but the
-			// icons stayed fully visible and floated by themselves - that was the creepy part).
-			var sliding:Array<FlxSprite> = [];
+			var remaining:Int = 0;
 			for (songItem in grpSongs.members)
-				if (songItem != null && songItem.visible) sliding.push(songItem);
-			for (icon in iconArray)
-				if (icon != null && icon.visible)
-				{
-					icon.sprTracker = null; // stop following the text, the icon slides on its own
-					sliding.push(icon);
-				}
+			{
+				if (songItem != null) remaining++;
+			}
 
-			MenuSlide.out(sliding, function()
+			if (remaining == 0)
 			{
 				if (openChart) LoadingState.loadAndSwitchState(new ChartingState());
 				else LoadingState.loadAndSwitchState(new PlayState());
-			});
+				return;
+			}
+
+			for (songItem in grpSongs.members)
+			{
+				if (songItem == null) continue;
+				// Freeplay uses one direction only: the complete song list
+				// slides left, without splitting or falling downward.
+				var targetX:Float = songItem.x - FlxG.width - 180;
+				FlxTween.tween(songItem, {x: targetX, alpha: 0}, 0.55,
+				{
+					ease: FlxEase.quadIn,
+					onComplete: function(slideTween:FlxTween)
+					{
+						remaining--;
+						if (remaining <= 0)
+						{
+							if (openChart) LoadingState.loadAndSwitchState(new ChartingState());
+							else LoadingState.loadAndSwitchState(new PlayState());
+						}
+					}
+				});
+			}
 		}
 
 		function weekIsLocked(name:String):Bool {
@@ -278,14 +292,6 @@ class FreeplayState extends MusicBeatState
 	{
 		if(WeekData.weeksList.length < 1)
 			return;
-
-		// Song already chosen: let the slide-out play, ignore every input
-		// (UP/DOWN/ACCEPT/BACK used to keep working and broke the animation).
-		if (songTransitionStarted)
-		{
-			super.update(elapsed);
-			return;
-		}
 
 		if (FlxG.sound.music.volume < 0.7)
 		{

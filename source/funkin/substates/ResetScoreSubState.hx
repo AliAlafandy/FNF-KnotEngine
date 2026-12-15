@@ -1,7 +1,6 @@
 package funkin.substates;
 
 import funkin.data.backend.WeekData;
-import funkin.data.backend.MenuSlide;
 import funkin.data.backend.Highscore;
 
 import flixel.FlxSubState;
@@ -82,22 +81,6 @@ class ResetScoreSubState extends MusicBeatSubstate
 		updateOptions();
 	}
 
-	var leaving:Bool = false;
-	function slideAndClose():Void
-	{
-		leaving = true;
-		var items:Array<FlxSprite> = [];
-		for (a in alphabetArray) items.push(a);
-		items.push(yesText);
-		items.push(noText);
-		if(week == -1) items.push(icon);
-		MenuSlide.out(items, function()
-		{
-			controls.isInSubstate = false;
-			close();
-		}, 0.4);
-	}
-
 	override function update(elapsed:Float)
 	{
 		bg.alpha += elapsed * 1.5;
@@ -114,14 +97,10 @@ class ResetScoreSubState extends MusicBeatSubstate
 			onYes = !onYes;
 			updateOptions();
 		}
-		if(leaving)
-		{
-			super.update(elapsed);
-			return;
-		}
 		if(controls.BACK) {
 			FlxG.sound.play(Paths.sound('cancelMenu'), 1);
-			slideAndClose();
+			close();
+			controls.isInSubstate = false;
 		} else if(controls.ACCEPT) {
 			if(onYes) {
 				if(week == -1) {
@@ -131,7 +110,8 @@ class ResetScoreSubState extends MusicBeatSubstate
 				}
 			}
 			FlxG.sound.play(Paths.sound('cancelMenu'), 1);
-			slideAndClose();
+                        controls.isInSubstate = false;
+			close();
 		}
 
 		#if mobile

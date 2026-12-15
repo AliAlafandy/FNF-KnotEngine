@@ -900,12 +900,12 @@ class CharacterEditorState extends MusicBeatState
 		var lastZoom = FlxG.camera.zoom;
 
 		#if mobile
-		if(FlxG.keys.justPressed.R && !FlxG.keys.pressed.CONTROL || touchPad.buttonZ.justPressed) FlxG.camera.zoom = 1;
-		else if ((FlxG.keys.pressed.E || touchPad.buttonX.pressed) && FlxG.camera.zoom < 3) {
+		if(FlxG.keys.justPressed.R && !FlxG.keys.pressed.CONTROL || (touchPad != null && touchPad.buttonZ.justPressed)) FlxG.camera.zoom = 1;
+		else if ((FlxG.keys.pressed.E || (touchPad != null && touchPad.buttonX.pressed)) && FlxG.camera.zoom < 3) {
 			FlxG.camera.zoom += elapsed * FlxG.camera.zoom * shiftMult * ctrlMult;
 			if(FlxG.camera.zoom > 3) FlxG.camera.zoom = 3;
 		}
-		else if ((FlxG.keys.pressed.Q || touchPad.buttonY.pressed) && FlxG.camera.zoom > 0.1) {
+		else if ((FlxG.keys.pressed.Q || (touchPad != null && touchPad.buttonY.pressed)) && FlxG.camera.zoom > 0.1) {
 			FlxG.camera.zoom -= elapsed * FlxG.camera.zoom * shiftMult * ctrlMult;
 			if(FlxG.camera.zoom < 0.1) FlxG.camera.zoom = 0.1;
 		}
@@ -928,8 +928,8 @@ class CharacterEditorState extends MusicBeatState
 		if(anims.length > 1)
 		{
 			#if mobile
-			if((FlxG.keys.justPressed.W  || touchPad.buttonV.justPressed) && (changedAnim = true)) curAnim--;
-			else if((FlxG.keys.justPressed.S || touchPad.buttonD.justPressed) && (changedAnim = true)) curAnim++;
+			if((FlxG.keys.justPressed.W  || (touchPad != null && touchPad.buttonV.justPressed)) && (changedAnim = true)) curAnim--;
+			else if((FlxG.keys.justPressed.S || (touchPad != null && touchPad.buttonD.justPressed)) && (changedAnim = true)) curAnim++;
 			#else
 			if((FlxG.keys.justPressed.W) && (changedAnim = true)) curAnim--;
 			else if((FlxG.keys.justPressed.S) && (changedAnim = true)) curAnim++;
@@ -947,18 +947,18 @@ class CharacterEditorState extends MusicBeatState
 		var changedOffset = false;
 		var moveKeysP;
 		var moveKeys;
-		if (controls.mobileC) {
+		if (controls.mobileC && touchPad != null) {
 			moveKeysP = [
-				touchPad.buttonLeft.justPressed,
-				touchPad.buttonRight.justPressed,
-				touchPad.buttonUp.justPressed,
-				touchPad.buttonDown.justPressed
+				(touchPad != null && touchPad.buttonLeft.justPressed),
+				(touchPad != null && touchPad.buttonRight.justPressed),
+				(touchPad != null && touchPad.buttonUp.justPressed),
+				(touchPad != null && touchPad.buttonDown.justPressed)
 			];
 			moveKeys = [
-				touchPad.buttonLeft.pressed,
-				touchPad.buttonRight.pressed,
-				touchPad.buttonUp.pressed,
-				touchPad.buttonDown.pressed
+				(touchPad != null && touchPad.buttonLeft.pressed),
+				(touchPad != null && touchPad.buttonRight.pressed),
+				(touchPad != null && touchPad.buttonUp.pressed),
+				(touchPad != null && touchPad.buttonDown.pressed)
 			];
 		} else {
 			moveKeysP = [
@@ -1035,7 +1035,7 @@ class CharacterEditorState extends MusicBeatState
 		}
 		
 		#if mobile
-		if (touchPad.buttonA.justPressed)
+		if ((touchPad != null && touchPad.buttonA.justPressed))
 		{
 			undoOffsets = [character.offset.x, character.offset.y];
 			character.offset.x = copiedOffset[0];
@@ -1106,7 +1106,7 @@ class CharacterEditorState extends MusicBeatState
 
 		// OTHER CONTROLS
 		#if mobile
-		if(FlxG.keys.justPressed.F12 || touchPad.buttonS.justPressed)
+		if(FlxG.keys.justPressed.F12 || (touchPad != null && touchPad.buttonS.justPressed))
 			silhouettes.visible = !silhouettes.visible;
 		#else
 		if(FlxG.keys.justPressed.F12)
@@ -1114,11 +1114,11 @@ class CharacterEditorState extends MusicBeatState
 		#end
 
 		#if mobile
-		if((FlxG.keys.justPressed.F1 || touchPad.buttonF.justPressed)|| (helpBg.visible && FlxG.keys.justPressed.ESCAPE))
+		if((FlxG.keys.justPressed.F1 || (touchPad != null && touchPad.buttonF.justPressed))|| (helpBg.visible && FlxG.keys.justPressed.ESCAPE))
 		{
 			if(controls.mobileC)
 			{
-				touchPad.forEachAlive(function(button:TouchButton)
+				if (touchPad != null) touchPad.forEachAlive(function(button:TouchButton)
 				{
 					if(button.tag != 'F')
 						button.visible = !button.visible;
@@ -1127,7 +1127,7 @@ class CharacterEditorState extends MusicBeatState
 			helpBg.visible = !helpBg.visible;
 			helpTexts.visible = helpBg.visible;
 		}
-		else if(FlxG.keys.justPressed.ESCAPE || touchPad.buttonB.justPressed)
+		else if(FlxG.keys.justPressed.ESCAPE || (touchPad != null && touchPad.buttonB.justPressed))
 		{
 			FlxG.mouse.visible = false;
 			if(!_goToPlayState)
@@ -1143,7 +1143,7 @@ class CharacterEditorState extends MusicBeatState
 		{
 			if(controls.mobileC)
 			{
-				touchPad.forEachAlive(function(button:TouchButton)
+				if (touchPad != null) touchPad.forEachAlive(function(button:TouchButton)
 				{
 					if(button.tag != 'F')
 						button.visible = !button.visible;

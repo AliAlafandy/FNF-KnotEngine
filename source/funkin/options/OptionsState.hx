@@ -2,7 +2,6 @@ package funkin.options;
 
 import funkin.states.MainMenuState;
 import funkin.data.backend.StageData;
-import funkin.data.backend.MenuSlide;
 
 import flixel.addons.transition.FlxTransitionableState;
 
@@ -154,17 +153,7 @@ class OptionsState extends MusicBeatState
 		persistentUpdate = true;
 	}
 
-	var exiting:Bool = false;
-
-	// Same slide-out as Main Menu / Freeplay / Pause
-	function slideOutOptions(onDone:Void->Void):Void
-	{
-		var items:Array<FlxSprite> = [];
-		for (item in grpOptions.members) items.push(item);
-		items.push(selectorLeft);
-		items.push(selectorRight);
-		MenuSlide.out(items, onDone);
-	}
+    var exiting:Bool = false;
 	override function update(elapsed:Float) {
 		super.update(elapsed);
 
@@ -185,18 +174,15 @@ class OptionsState extends MusicBeatState
 		#end
 
 		if (controls.BACK) {
-			exiting = true;
+				exiting = true;
 			FlxG.sound.play(Paths.sound('cancelMenu'));
-			slideOutOptions(function()
+			if(onPlayState)
 			{
-				if(onPlayState)
-				{
-					StageData.loadDirectory(PlayState.SONG);
-					LoadingState.loadAndSwitchState(new PlayState());
-					FlxG.sound.music.volume = 0;
-				}
-				else MusicBeatState.switchState(new MainMenuState());
-			});
+				StageData.loadDirectory(PlayState.SONG);
+				LoadingState.loadAndSwitchState(new PlayState());
+				FlxG.sound.music.volume = 0;
+			}
+			else MusicBeatState.switchState(new MainMenuState());
 		}
 		else if (controls.ACCEPT) openSelectedSubstate(options[curSelected]);
 	}

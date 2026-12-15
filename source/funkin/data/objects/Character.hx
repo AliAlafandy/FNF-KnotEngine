@@ -1,11 +1,7 @@
 package funkin.data.objects;
 
-import flixel.FlxCamera;
-import flixel.math.FlxPoint;
 import funkin.data.backend.animation.KnotAnimationController;
 
-import flixel.graphics.frames.FlxAtlasFrames;
-import flixel.graphics.frames.FlxFramesCollection;
 import flixel.util.FlxSort;
 import flixel.util.FlxDestroyUtil;
 
@@ -32,10 +28,7 @@ typedef CharacterFile = {
 	var no_antialiasing:Bool;
 	var healthbar_colors:Array<Int>;
 	var vocals_file:String;
-	@:optional var startingAnimation:Null<String>;
-	@:optional var danceEvery:Null<Float>;
 	@:optional var _editor_isPlayer:Null<Bool>;
-	@:optional var _vSliceCharacter:Null<Bool>;
 }
 
 typedef AnimArray = {
@@ -45,7 +38,6 @@ typedef AnimArray = {
 	var loop:Bool;
 	var indices:Array<Int>;
 	var offsets:Array<Int>;
-	@:optional var assetPath:String;
 }
 
 class Character extends FlxSprite
@@ -71,21 +63,16 @@ class Character extends FlxSprite
 	public var idleSuffix:String = '';
 	public var danceIdle:Bool = false; //Character use "danceLeft" and "danceRight" instead of "idle"
 	public var skipDance:Bool = false;
-	private var startingAnimation:String = null;
-	private var customDanceEvery:Null<Int> = null;
 
 	public var healthIcon:String = 'face';
 	public var animationsArray:Array<AnimArray> = [];
 
 	public var positionArray:Array<Float> = [0, 0];
 	public var cameraPosition:Array<Float> = [0, 0];
-	public var isVSliceCharacter:Bool = false;
 	public var healthColorArray:Array<Int> = [255, 0, 0];
 
 	public var hasMissAnimations:Bool = false;
 	public var vocalsFile:String = '';
-	// Keep each source atlas alive while the combined Multi-Sparrow collection uses its frames.
-	private var usedAtlases:Array<FlxAtlasFrames> = [];
 
 	//Used on Character Editor
 	public var imageFile:String = '';
@@ -111,22 +98,8 @@ class Character extends FlxSprite
 				var characterPath:String = 'characters/$curCharacter.json';
 
 				var path:String = Paths.getPath(characterPath, TEXT, null, true);
-
-					// A mod's Psych-format character has priority. Otherwise try V-Slice data
-					// before the built-in Psych fallback (which exists for ids like "bf").
-					var vsliceChar:Dynamic = null;
-					#if MODS_ALLOWED
-					var psychModPath:String = Paths.modFolders(characterPath);
-					var vsPath:String = Paths.modFolders('data/characters/$curCharacter.json');
-					if (!FileSystem.exists(psychModPath) && FileSystem.exists(vsPath))
-					{
-						try vsliceChar = VSliceCompat.convertCharacter(Json.parse(File.getContent(vsPath)), curCharacter)
-						catch(e:Dynamic) trace('V-Slice character convert failed ($curCharacter): $e');
-					}
-				#end
-
 				#if MODS_ALLOWED
-				if (vsliceChar == null && !FileSystem.exists(path))
+				if (!FileSystem.exists(path))
 				#else
 				if (!Assets.exists(path))
 				#end
@@ -139,8 +112,7 @@ class Character extends FlxSprite
 				try
 				{
 					#if MODS_ALLOWED
-					if (vsliceChar != null) loadCharacterFile(vsliceChar);
-					else loadCharacterFile(Json.parse(File.getContent(path)));
+					loadCharacterFile(Json.parse(File.getContent(path)));
 					#else
 					loadCharacterFile(Json.parse(Assets.getText(path)));
 					#end
@@ -154,8 +126,6 @@ class Character extends FlxSprite
 		if(animOffsets.exists('singLEFTmiss') || animOffsets.exists('singDOWNmiss') || animOffsets.exists('singUPmiss') || animOffsets.exists('singRIGHTmiss')) hasMissAnimations = true;
 		recalculateDanceIdle();
 		dance();
-		if (startingAnimation != null && startingAnimation.length > 0)
-			playAnim(startingAnimation, true);
 
 		switch(curCharacter)
 		{
@@ -168,7 +138,6 @@ class Character extends FlxSprite
 
 	public function loadCharacterFile(json:Dynamic)
 	{
-		releaseCharacterAtlases();
 		isAnimateAtlas = false;
 
 		#if flxanimate
@@ -180,13 +149,8 @@ class Character extends FlxSprite
 		scale.set(1, 1);
 		updateHitbox();
 
-		var rootFrames:FlxAtlasFrames = null;
 		if(!isAnimateAtlas)
-		{
-			rootFrames = Paths.getAtlas(json.image);
-			retainCharacterAtlas(rootFrames);
-			frames = rootFrames;
-		}
+			frames = Paths.getAtlas(json.image);
 		#if flxanimate
 		else
 		{
@@ -211,11 +175,8 @@ class Character extends FlxSprite
 		}
 
 		// positioning
-			positionArray = json.position;
-			cameraPosition = json.camera_position;
-			isVSliceCharacter = json._vSliceCharacter == true;
-			startingAnimation = json.startingAnimation;
-			customDanceEvery = json.danceEvery != null ? Std.int(Math.max(1, Math.round(json.danceEvery))) : null;
+		positionArray = json.position;
+		cameraPosition = json.camera_position;
 
 		// data
 		healthIcon = json.healthicon;
@@ -232,24 +193,17 @@ class Character extends FlxSprite
 
 		// animations
 		animationsArray = json.animations;
-		if (animationsArray != null && animationsArray.length > 0)
-		{
-			if (!isAnimateAtlas)
-			{
-				var combinedFrames:FlxFramesCollection = buildCombinedAtlasFrames(rootFrames, animationsArray);
-				if (combinedFrames != null) frames = combinedFrames;
-			}
-			for (anim in animationsArray)
-			{
+		if(animationsArray != null && animationsArray.length > 0) {
+			for (anim in animationsArray) {
 				var animAnim:String = '' + anim.anim;
 				var animName:String = '' + anim.name;
 				var animFps:Int = anim.fps;
-				var animLoop:Bool = !!anim.loop;
+				var animLoop:Bool = !!anim.loop; //Bruh
 				var animIndices:Array<Int> = anim.indices;
 
-				if (!isAnimateAtlas)
+				if(!isAnimateAtlas)
 				{
-					if (animIndices != null && animIndices.length > 0)
+					if(animIndices != null && animIndices.length > 0)
 						animation.addByIndices(animAnim, animName, animIndices, "", animFps, animLoop);
 					else
 						animation.addByPrefix(animAnim, animName, animFps, animLoop);
@@ -264,72 +218,14 @@ class Character extends FlxSprite
 				}
 				#end
 
-				if (anim.offsets != null && anim.offsets.length > 1)
-					addOffset(anim.anim, anim.offsets[0], anim.offsets[1]);
-				else
-					addOffset(anim.anim, 0, 0);
+				if(anim.offsets != null && anim.offsets.length > 1) addOffset(anim.anim, anim.offsets[0], anim.offsets[1]);
+				else addOffset(anim.anim, 0, 0);
 			}
 		}
 		#if flxanimate
-		if (isAnimateAtlas) copyAtlasValues();
+		if(isAnimateAtlas) copyAtlasValues();
 		#end
 		//trace('Loaded file to character ' + curCharacter);
-	}
-
-	/**
-	 * Matches Funkin's MultiSparrowCharacter by combining every unique animation atlas
-	 * before registering animations. FlxFramesCollection.pushFrame keeps the first duplicate
-	 * name, so seed the primary atlas first to preserve Funkin's primary-atlas precedence.
-	 */
-	function buildCombinedAtlasFrames(primary:FlxAtlasFrames, animations:Array<AnimArray>):FlxFramesCollection
-	{
-		var atlasList:Array<FlxAtlasFrames> = [];
-		var addedAssetPaths:Array<String> = [];
-		if (primary != null)
-		{
-			retainCharacterAtlas(primary);
-			atlasList.push(primary);
-		}
-
-		for (anim in animations)
-		{
-			if (anim == null || anim.assetPath == null) continue;
-			var assetPath:String = StringTools.trim(Std.string(anim.assetPath));
-			if (assetPath.length == 0 || assetPath == imageFile || addedAssetPaths.contains(assetPath)) continue;
-			addedAssetPaths.push(assetPath);
-
-			var subAtlas:FlxAtlasFrames = Paths.getAtlas(assetPath);
-			if (subAtlas == null)
-			{
-				trace('V-Slice character atlas not found: ' + assetPath);
-				continue;
-			}
-			retainCharacterAtlas(subAtlas);
-			atlasList.push(subAtlas);
-		}
-
-		if (atlasList.length == 0) return null;
-
-		var combined:FlxFramesCollection = new FlxFramesCollection(null, atlasList[0].type, null);
-		for (atlas in atlasList)
-			for (frame in atlas.frames)
-				combined.pushFrame(frame);
-		return combined;
-	}
-
-	function retainCharacterAtlas(atlas:FlxAtlasFrames):Void
-	{
-		if (atlas == null) return;
-		if (!usedAtlases.contains(atlas)) usedAtlases.push(atlas);
-		if (atlas.parent != null) atlas.parent.destroyOnNoUse = false;
-	}
-
-	function releaseCharacterAtlases():Void
-	{
-		for (atlas in usedAtlases)
-			if (atlas != null && atlas.parent != null)
-				atlas.parent.destroyOnNoUse = true;
-		usedAtlases = [];
 	}
 
 	override function update(elapsed:Float)
@@ -470,16 +366,13 @@ class Character extends FlxSprite
 	public function playAnim(AnimName:String, Force:Bool = false, Reversed:Bool = false, Frame:Int = 0):Void
 	{
 		specialAnim = false;
-		if(!isAnimateAtlas)
-		{
-			animation.play(AnimName, Force, Reversed, Frame);
-		}
+		if(!isAnimateAtlas) animation.play(AnimName, Force, Reversed, Frame);
 		else atlas.anim.play(AnimName, Force, Reversed, Frame);
 
 		if (animOffsets.exists(AnimName))
 		{
 			var daOffset = animOffsets.get(AnimName);
-			if (!isVSliceCharacter) offset.set(daOffset[0], daOffset[1]);
+			offset.set(daOffset[0], daOffset[1]);
 		}
 		//else offset.set(0, 0);
 
@@ -494,40 +387,6 @@ class Character extends FlxSprite
 			if (AnimName == 'singUP' || AnimName == 'singDOWN')
 				danced = !danced;
 		}
-	}
-
-	/** Match Funkin's Bopper render offset: animation offsets are relative to global offsets and scaled. */
-	override public function getScreenPosition(?result:FlxPoint, ?camera:FlxCamera):FlxPoint
-	{
-		var output:FlxPoint = super.getScreenPosition(result, camera);
-		if (!isVSliceCharacter) return output;
-
-		var animName:String = animation != null && animation.curAnim != null ? animation.curAnim.name : '';
-		var animOffset:Array<Dynamic> = animOffsets.get(animName);
-		var animX:Float = animOffset != null && animOffset.length > 0 ? animOffset[0] : 0;
-		var animY:Float = animOffset != null && animOffset.length > 1 ? animOffset[1] : 0;
-		var globalX:Float = positionArray != null && positionArray.length > 0 ? positionArray[0] : 0;
-		var globalY:Float = positionArray != null && positionArray.length > 1 ? positionArray[1] : 0;
-		output.x -= (animX - globalX) * scale.x;
-		output.y -= (animY - globalY) * scale.y;
-		return output;
-	}
-
-	/** World-space midpoint of the pixels that FlxSprite will draw for the current V-Slice animation. */
-	public function getVSliceVisualMidpoint():FlxPoint
-	{
-		var midpoint:FlxPoint = getGraphicMidpoint();
-		if (!isVSliceCharacter) return midpoint;
-
-		var animName:String = animation != null && animation.curAnim != null ? animation.curAnim.name : '';
-		var animOffset:Array<Dynamic> = animOffsets.get(animName);
-		var animX:Float = animOffset != null && animOffset.length > 0 ? animOffset[0] : 0;
-		var animY:Float = animOffset != null && animOffset.length > 1 ? animOffset[1] : 0;
-		var globalX:Float = positionArray != null && positionArray.length > 0 ? positionArray[0] : 0;
-		var globalY:Float = positionArray != null && positionArray.length > 1 ? positionArray[1] : 0;
-		midpoint.x -= (animX - globalX) * scale.x + offset.x;
-		midpoint.y -= (animY - globalY) * scale.y + offset.y;
-		return midpoint;
 	}
 
 	function loadMappedAnims():Void
@@ -557,9 +416,9 @@ class Character extends FlxSprite
 		var lastDanceIdle:Bool = danceIdle;
 		danceIdle = (animOffsets.exists('danceLeft' + idleSuffix) && animOffsets.exists('danceRight' + idleSuffix));
 
-			if(settingCharacterUp)
-			{
-				danceEveryNumBeats = customDanceEvery != null ? customDanceEvery : (danceIdle ? 1 : 2);
+		if(settingCharacterUp)
+		{
+			danceEveryNumBeats = (danceIdle ? 1 : 2);
 		}
 		else if(lastDanceIdle != danceIdle)
 		{
@@ -623,19 +482,16 @@ class Character extends FlxSprite
 		}
 	}
 
+	public override function destroy()
+	{
+		super.destroy();
+		destroyAtlas();
+	}
+
 	public function destroyAtlas()
 	{
 		if (atlas != null)
 			atlas = FlxDestroyUtil.destroy(atlas);
 	}
 	#end
-
-	public override function destroy()
-	{
-		releaseCharacterAtlases();
-		super.destroy();
-		#if flxanimate
-		destroyAtlas();
-		#end
-	}
 }

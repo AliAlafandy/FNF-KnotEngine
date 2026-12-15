@@ -219,9 +219,9 @@ class EditorPlayState extends MusicBeatSubstate
 		#if mobile
 		if(
 			#if android
-			FlxG.android.justPressed.BACK || touchPad.buttonP.justPressed
+			FlxG.android.justPressed.BACK || (touchPad != null && touchPad.buttonP.justPressed)
 			#else
-			touchPad.buttonP.justPressed
+			(touchPad != null && touchPad.buttonP.justPressed)
 			#end
 			|| controls.BACK || FlxG.keys.justPressed.ESCAPE)
 		{

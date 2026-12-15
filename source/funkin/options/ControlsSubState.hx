@@ -1,7 +1,6 @@
 package funkin.options;
 
 import funkin.data.backend.InputFormatter;
-import funkin.data.backend.MenuSlide;
 
 import flixel.addons.display.FlxBackdrop;
 import flixel.addons.display.FlxGridOverlay;
@@ -290,10 +289,8 @@ class ControlsSubState extends MusicBeatSubstate
 	var bindingText2:Alphabet;
 
 	var timeForMoving:Float = 0.1;
-	var leaving:Bool = false;
 	override function update(elapsed:Float)
 	{
-		if(leaving) { super.update(elapsed); return; } // slide-out is playing, ignore input
 		if(timeForMoving > 0) //Fix controller bug
 		{
 			timeForMoving = Math.max(0, timeForMoving - elapsed);
@@ -305,18 +302,9 @@ class ControlsSubState extends MusicBeatSubstate
 		{
 			if(controls.BACK || FlxG.gamepads.anyJustPressed(B))
 			{
-				leaving = true;
 				ClientPrefs.saveSettings();
-				FlxG.sound.play(Paths.sound('cancelMenu'));
-				var items:Array<FlxSprite> = [];
-				for (g in [grpDisplay, grpOptions, grpBinds])
-					for (item in g.members) if (item != null && item.visible) items.push(item);
-				items.push(selectSpr);
-				MenuSlide.out(items, function()
-				{
-					controls.isInSubstate = false;
-					close();
-				});
+                controls.isInSubstate = false;
+				close();
 				return;
 			}
 			if(FlxG.keys.justPressed.CONTROL || FlxG.gamepads.anyJustPressed(LEFT_SHOULDER) || FlxG.gamepads.anyJustPressed(RIGHT_SHOULDER)) swapMode();

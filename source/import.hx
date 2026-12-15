@@ -44,6 +44,8 @@ import android.os.BatteryManager as AndroidBatteryManager;
 #if sys
 import sys.*;
 import sys.io.*;
+#elseif js
+import js.html.*;
 #end
 
 import funkin.data.backend.Paths;
@@ -57,7 +59,6 @@ import funkin.data.backend.Conductor;
 import funkin.data.backend.BaseStage;
 import funkin.data.backend.Difficulty;
 import funkin.data.backend.Mods;
-import funkin.data.backend.VSliceCompat;
 
 import funkin.data.objects.Alphabet;
 import funkin.data.objects.BGSprite;

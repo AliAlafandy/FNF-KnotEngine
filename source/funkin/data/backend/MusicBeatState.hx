@@ -51,13 +51,30 @@ class MusicBeatState extends FlxUIState
 	public function addMobileControls(defaultDrawTarget:Bool = false):Void
 	{
 		var extraMode = MobileData.extraActions.get(ClientPrefs.data.extraButtons);
-		// Official mode uses gameplay receptors for notes, but can still show
-		// the optional mechanic buttons used by Lua/HScript mods.
+		// Official mode uses gameplay receptors for notes. Extra controls follow
+		// the same setting as the other mobile layouts, but SINGLE is connected
+		// to the normal accept action (SPACE/ENTER) instead of EXTRA_1.
 		if (MobileData.mode == 4)
 		{
 			removeMobileControls();
 			if (extraMode == null || ClientPrefs.data.extraButtons == 'NONE') return;
 			mobileControls = new TouchPad('NONE', 'NONE', extraMode);
+			if (mobileControls != null && mobileControls.instance != null)
+			{
+				if (ClientPrefs.data.extraButtons == 'SINGLE')
+				{
+					// Controls.ACCEPT is bound to MobileInputID.A by default.
+					mobileControls.buttonExtra.IDs = [MobileInputID.A];
+				}
+				else if (ClientPrefs.data.extraButtons == 'DOUBLE')
+				{
+					// DOUBLE is reserved for scripts/mods and must not clutter the
+					// official receptor layout with visible extra buttons.
+					mobileControls.buttonExtra.visible = false;
+					mobileControls.buttonExtra2.visible = false;
+				}
+				mobileControls.instance.updateTrackedButtons();
+			}
 		}
 		else
 		{
