@@ -11,6 +11,10 @@ import lime.app.Application;
 import funkin.states.editors.MasterEditorMenu;
 import funkin.options.OptionsState;
 
+#if MODS_ALLOWED
+import funkin.states.editors.ModEditorState;
+#end
+
 class MainMenuState extends MusicBeatState
 {
 	public static var knotEngineVersion:String = '7.0.0'; // Latest Version bcuz v1.0.0 so late these days and This is also used for Discord RPC
@@ -24,6 +28,7 @@ class MainMenuState extends MusicBeatState
 		'freeplay',
 		#if MODS_ALLOWED
 		'mods',
+		'mod_editor',
 		#end
 		#if ACHIEVEMENTS_ALLOWED
 		'awards',
@@ -102,9 +107,11 @@ class MainMenuState extends MusicBeatState
 			var offset:Float = 108 - (Math.max(optionShit.length, 4) - 4) * 80;
 			var menuItem:FlxSprite = new FlxSprite(0, (i * 140) + offset);
 			menuItem.antialiasing = ClientPrefs.data.antialiasing;
-			menuItem.frames = Paths.getSparrowAtlas('mainmenu/menu_' + optionShit[i]);
-			menuItem.animation.addByPrefix('idle', optionShit[i] + " basic", 24);
-			menuItem.animation.addByPrefix('selected', optionShit[i] + " white", 24);
+			// Reuse the existing Mods artwork until a dedicated Mod Editor atlas is added.
+			var menuAsset:String = optionShit[i] == 'mod_editor' ? 'mods' : optionShit[i];
+			menuItem.frames = Paths.getSparrowAtlas('mainmenu/menu_' + menuAsset);
+			menuItem.animation.addByPrefix('idle', menuAsset + " basic", 24);
+			menuItem.animation.addByPrefix('selected', menuAsset + " white", 24);
 			menuItem.animation.play('idle');
 			menuItems.add(menuItem);
 			var scr:Float = (optionShit.length - 4) * 0.135;
@@ -269,10 +276,12 @@ class MainMenuState extends MusicBeatState
 			case 'freeplay':
 				MusicBeatState.switchState(new FreeplayState());
 
-			#if MODS_ALLOWED
-			case 'mods':
-				MusicBeatState.switchState(new ModsMenuState());
-			#end
+				#if MODS_ALLOWED
+				case 'mods':
+					MusicBeatState.switchState(new ModsMenuState());
+				case 'mod_editor':
+					MusicBeatState.switchState(new ModEditorState());
+				#end
 
 			#if ACHIEVEMENTS_ALLOWED
 			case 'awards':

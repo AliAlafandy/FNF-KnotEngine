@@ -21,10 +21,7 @@ class MasterEditorMenu extends MusicBeatState
 		'Dialogue Portrait Editor',
 		'Note Splash Debug',
 		'Credit Editor',
-		'Chart Converter',
-		#if MODS_ALLOWED
-		'Mod Editor'
-		#end
+		'Chart Converter'
 	];
 	private var grpTexts:FlxTypedGroup<Alphabet>;
 	private var directories:Array<String> = [null];
@@ -161,10 +158,6 @@ class MasterEditorMenu extends MusicBeatState
 					MusicBeatState.switchState(new WeekEditorState());
 					case 'Chart Converter':
 						MusicBeatState.switchState(new ChartConverterState());
-					#if MODS_ALLOWED
-					case 'Mod Editor':
-						MusicBeatState.switchState(new ModEditorState());
-					#end
 				}
 			FlxG.sound.music.volume = 0;
 			FreeplayState.destroyFreeplayVocals();

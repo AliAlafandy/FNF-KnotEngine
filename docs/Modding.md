@@ -4,11 +4,10 @@ KnotEngineにはゲーム内のMod Editorがあります。外部のPythonツー
 
 ## Mod Editorを開く
 
-1. メインメニューから `Editors` を開く
-2. `Mod Editor` を選択する
-3. 左右キーで対象Modを選択する
-4. 上下キーで編集するファイルを選択する
-5. Enterでテキスト編集を開始する
+1. メインメニューから `Mod Editor` を選択する
+2. 左右キーで対象Modを選択する
+3. 上下キーで編集するファイルを選択する
+4. Enterでテキスト編集を開始する
 
 編集対象はLua、HScript、JSON、TXT、XML、シェーダーなどです。保存は `Ctrl+S`、戻るときも未保存内容を自動保存します。
 
