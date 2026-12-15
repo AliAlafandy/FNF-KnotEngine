@@ -37,7 +37,6 @@ class ChartConverterState extends MusicBeatState
 
 	var mode:Int = 0;
 
-	var sources:Array<String> = [];
 	var grpMenu:FlxTypedGroup<Alphabet>;
 	var curSelected:Int = 0;
 	var descBox:FlxSprite;

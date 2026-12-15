@@ -45,10 +45,14 @@ class ExtraOfficial extends MobileInputManager implements IMobileControls
 				// lol
 			case SINGLE:
 				add(buttonExtra = createZone(0, offsetFir, FlxG.width, Std.int(FlxG.height / 4)));
-			case DOUBLE:
-				add(buttonExtra2 = createZone(Std.int(FlxG.width / 2), offsetFir, Std.int(FlxG.width / 2), Std.int(FlxG.height / 4)));
-				add(buttonExtra = createZone(0, offsetFir, Std.int(FlxG.width / 2), Std.int(FlxG.height / 4)));
-		}
+				case DOUBLE:
+					add(buttonExtra2 = createZone(Std.int(FlxG.width / 2), offsetFir, Std.int(FlxG.width / 2), Std.int(FlxG.height / 4)));
+					add(buttonExtra = createZone(0, offsetFir, Std.int(FlxG.width / 2), Std.int(FlxG.height / 4)));
+				case INVISIBLE:
+					// Invisible left/right touch zones used by the official layout.
+					add(buttonExtra2 = createZone(Std.int(FlxG.width / 2), offsetFir, Std.int(FlxG.width / 2), Std.int(FlxG.height / 4)));
+					add(buttonExtra = createZone(0, offsetFir, Std.int(FlxG.width / 2), Std.int(FlxG.height / 4)));
+			}
 
 		for (button in Reflect.fields(this))
 		{
