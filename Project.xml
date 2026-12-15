@@ -199,6 +199,9 @@
 	<!--Disable deprecated warnings-->
 	<haxedef name="no-deprecation-warnings"/>
 
+	<!-- Enable Haxe Analyzer optimizations for release builds. Keep debug builds readable. -->
+	<haxedef name="analyzer-optimize" unless="debug"/>
+
 	<!--Avoid memory leaks with for loops in HScript-->
 	<haxedef name="loop_unroll_max_cost" value="25"/>
 	<haxedef name="DISABLED_MACRO_SUPERLATIVE" if="android"/>
