@@ -9,6 +9,7 @@ import flixel.effects.FlxFlicker;
 import lime.app.Application;
 
 import funkin.states.editors.MasterEditorMenu;
+import funkin.data.objects.Alphabet;
 import funkin.options.OptionsState;
 
 #if MODS_ALLOWED
@@ -22,6 +23,7 @@ class MainMenuState extends MusicBeatState
 	public static var curSelected:Int = 0;
 
 	var menuItems:FlxTypedGroup<FlxSprite>;
+	var modEditorMenuText:Alphabet;
 
 	var optionShit:Array<String> = [
 		'story_mode',
@@ -107,12 +109,21 @@ class MainMenuState extends MusicBeatState
 			var offset:Float = 108 - (Math.max(optionShit.length, 4) - 4) * 80;
 			var menuItem:FlxSprite = new FlxSprite(0, (i * 140) + offset);
 			menuItem.antialiasing = ClientPrefs.data.antialiasing;
-			// Reuse the existing Mods artwork until a dedicated Mod Editor atlas is added.
-			var menuAsset:String = optionShit[i] == 'mod_editor' ? 'mods' : optionShit[i];
-			menuItem.frames = Paths.getSparrowAtlas('mainmenu/menu_' + menuAsset);
-			menuItem.animation.addByPrefix('idle', menuAsset + " basic", 24);
-			menuItem.animation.addByPrefix('selected', menuAsset + " white", 24);
-			menuItem.animation.play('idle');
+			if (optionShit[i] == 'mod_editor')
+			{
+				// The editor label uses the existing alphabet.png + alphabet.xml atlas.
+				// Keep an invisible sprite in the menu group for selection/camera layout.
+				menuItem.makeGraphic(1, 1, FlxColor.TRANSPARENT);
+				menuItem.alpha = 0;
+			}
+			else
+			{
+				var menuAsset:String = optionShit[i];
+				menuItem.frames = Paths.getSparrowAtlas('mainmenu/menu_' + menuAsset);
+				menuItem.animation.addByPrefix('idle', menuAsset + " basic", 24);
+				menuItem.animation.addByPrefix('selected', menuAsset + " white", 24);
+				menuItem.animation.play('idle');
+			}
 			menuItems.add(menuItem);
 			var scr:Float = (optionShit.length - 4) * 0.135;
 			if (optionShit.length < 6)
@@ -121,6 +132,16 @@ class MainMenuState extends MusicBeatState
 			menuItem.updateHitbox();
 			// menuItem.screenCenter(X);
 			menuItem.x = 95;
+		}
+
+		var modEditorIndex:Int = optionShit.indexOf('mod_editor');
+		if (modEditorIndex >= 0)
+		{
+			var modEditorY:Float = (modEditorIndex * 140) + 108 - (Math.max(optionShit.length, 4) - 4) * 80;
+			modEditorMenuText = new Alphabet(95, modEditorY + 22, 'MOD EDITOR', true);
+			modEditorMenuText.setScale(0.58);
+			modEditorMenuText.color = FlxColor.WHITE;
+			add(modEditorMenuText);
 		}
 
 		knotEngineLogo = new FlxSprite(735, 0).loadGraphic(Paths.image('knotEngineLogo'));
@@ -299,7 +320,10 @@ class MainMenuState extends MusicBeatState
 	function changeItem(huh:Int = 0)
 	{
 		FlxG.sound.play(Paths.sound('scrollMenu'));
-		menuItems.members[curSelected].animation.play('idle');
+		if (optionShit[curSelected] != 'mod_editor')
+			menuItems.members[curSelected].animation.play('idle');
+		else if (modEditorMenuText != null)
+			modEditorMenuText.color = FlxColor.WHITE;
 		menuItems.members[curSelected].updateHitbox();
 		// menuItems.members[curSelected].screenCenter(X);
 
@@ -310,7 +334,10 @@ class MainMenuState extends MusicBeatState
 		if (curSelected < 0)
 			curSelected = menuItems.length - 1;
 
-		menuItems.members[curSelected].animation.play('selected');
+		if (optionShit[curSelected] != 'mod_editor')
+			menuItems.members[curSelected].animation.play('selected');
+		else if (modEditorMenuText != null)
+			modEditorMenuText.color = FlxColor.YELLOW;
 		menuItems.members[curSelected].centerOffsets();
 		// menuItems.members[curSelected].screenCenter(X);
 

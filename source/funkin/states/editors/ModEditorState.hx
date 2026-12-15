@@ -53,13 +53,13 @@ class ModEditorState extends MusicBeatState
 
 		var listPanel:FlxSprite = new FlxSprite(0, 48).makeGraphic(330, FlxG.height - 92, 0xFF181824);
 		add(listPanel);
-		var editorPanel:FlxSprite = new FlxSprite(330, 48).makeGraphic(FlxG.width - 330, FlxG.height - 92, 0xFF08080D);
+		var editorPanel:FlxSprite = new FlxSprite(330, 48).makeGraphic(FlxG.width - 330, FlxG.height - 92, 0xFF20202C);
 		add(editorPanel);
 
 		fileTexts = new FlxTypedGroup<FlxText>();
 		add(fileTexts);
 
-		editor = new FlxInputText(350, 62, FlxG.width - 375, '', 14, FlxColor.WHITE, 0xFF11111A);
+		editor = new FlxInputText(350, 62, FlxG.width - 375, '', 14, FlxColor.WHITE, 0xFF2A2A38);
 		editor.lines = 34;
 		editor.callback = function(text:String, action:String)
 		{
