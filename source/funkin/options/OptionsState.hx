@@ -3,6 +3,10 @@ package funkin.options;
 import funkin.states.MainMenuState;
 import funkin.data.backend.StageData;
 
+#if MODS_ALLOWED
+import funkin.states.editors.ModEditorState;
+#end
+
 import flixel.addons.transition.FlxTransitionableState;
 
 #if mobile
@@ -23,6 +27,10 @@ class OptionsState extends MusicBeatState
 		'Graphics',
 		'Visuals and UI',
 		'Gameplay',
+
+		#if MODS_ALLOWED
+		'Mod Editor',
+		#end
 
 		#if mobile
 		'Mobile Options'
@@ -52,6 +60,10 @@ class OptionsState extends MusicBeatState
 				openSubState(new funkin.options.VisualsUISubState());
 			case 'Gameplay':
 				openSubState(new funkin.options.GameplaySettingsSubState());
+			#if MODS_ALLOWED
+			case 'Mod Editor':
+				MusicBeatState.switchState(new ModEditorState());
+			#end
 			case 'Adjust Delay and Combo':
 				MusicBeatState.switchState(new funkin.options.NoteOffsetState());
 			
