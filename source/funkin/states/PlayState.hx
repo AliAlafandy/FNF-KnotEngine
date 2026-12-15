@@ -3775,6 +3775,15 @@ class PlayState extends MusicBeatState
 		}
 		else strumPlayAnim(false, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
 
+		// Sustain notes need a hold cover on the player's strum line too.
+		// The opponent path creates this effect in opponentNoteHit(), but the
+		// player path previously never spawned one.
+		if (note.isSustainNote && !note.noteSplashData.disabled)
+		{
+			var isSustainEnd:Bool = note.nextNote == null || !note.nextNote.isSustainNote;
+			spawnHoldCoverOnNote(note, isSustainEnd, false);
+		}
+
 		vocals.volume = 1;
 
 		if (!note.isSustainNote)
