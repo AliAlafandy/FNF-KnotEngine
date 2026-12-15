@@ -40,6 +40,7 @@ class CharacterEditorState extends MusicBeatState
 	var frameAdvanceText:FlxText;
 
 	var changeBGbutton:FlxButton;
+	var onPixelBG:Bool = false;
 	var bgLayer:FlxTypedGroup<FlxSprite>;
 
 	var healthBar:Bar;
@@ -1196,7 +1197,6 @@ class CharacterEditorState extends MusicBeatState
 
 	final assetFolder = 'week1';  //load from assets/week1/
 	final pixelFolder = 'week6'; //load from assets/week6/
-	var onPixelBG:Bool = false;
 	inline function loadBG()
 	{
 		var lastLoaded = Paths.currentLevel;
