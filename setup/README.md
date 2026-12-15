@@ -18,7 +18,13 @@ KNOTENGINE_SETUP_HAXELIB=1 sh setup/install_haxelibs.sh
 
 ## Windows
 
-`setup/install_haxelibs.bat` をダブルクリックするか、コマンドプロンプトから実行します。
+PowerShellを使う場合は、PowerShell専用スクリプトを実行します。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup\install_haxelibs.ps1
+```
+
+コマンドプロンプトを使う場合、またはBATファイルをダブルクリックする場合は次を実行します。
 
 ```bat
 setup\install_haxelibs.bat
