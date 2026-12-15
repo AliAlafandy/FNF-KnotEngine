@@ -81,13 +81,31 @@ class FPSCounter extends TextField
 		deltaTimeout += deltaTime;
 	}
 
+	public static var plugins:Array<Void->Null<String>> = [];
 	public dynamic function updateText():Void // so people can override it in hscript
 	{
-		text = 
-		'FPS: $currentFPS' + 
-		'\nMemory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}' +
-		// os +
-		engineVersion;
+		var str:String = 'FPS: $currentFPS';
+		str += '\nMemory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}';
+		// str += os;
+		str += engineVersion;
+
+		if (ClientPrefs.data.showStateInfo)
+		{
+			var className:String = Type.getClassName(Type.getClass(FlxG.state));
+			str += '\n$className';
+
+			for (fun in plugins.copy()) {
+				try {
+					final pluginStr:Null<String> = fun();
+					if (pluginStr != null && pluginStr.length > 0) str += '\n$pluginStr';
+				} catch (e) {
+					trace('Error on debug display plugin: $e');
+					plugins.remove(fun);
+				}
+			}
+		}
+
+		text = str;
 
 		switch (ClientPrefs.data.themes) {
 			case 'Base Game':

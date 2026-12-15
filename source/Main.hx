@@ -46,8 +46,8 @@ class Main extends Sprite
 		startFullscreen: false // if the game should start at fullscreen mode
 	};
 
+	public static var fpsBG:Sprite;
 	public static var fpsVar:FPSCounter;
-
 
 	#if mobile
 	public static final platform:String = "Phones";
@@ -130,8 +130,22 @@ class Main extends Sprite
 		#if ACHIEVEMENTS_ALLOWED Achievements.load(); #end
 		addChild(new FlxGame(game.width, game.height, #if COPYSTATE_ALLOWED !CopyState.checkExistingFiles() ? CopyState : #end game.initialState, #if (flixel < "5.0.0") game.zoom, #end game.framerate, game.framerate, game.skipSplash, game.startFullscreen));
 
+		fpsBG = new Sprite();
 		fpsVar = new FPSCounter(10, 3, 0xFFFFFF);
+		addChild(fpsBG);
 		addChild(fpsVar);
+
+		addEventListener(Event.ENTER_FRAME, function(_)
+		{
+    		fpsBG.visible = fpsVar.visible;
+    		fpsBG.x = fpsVar.x - 4;
+    		fpsBG.y = fpsVar.y - 2;
+    		fpsBG.graphics.clear();
+    		fpsBG.graphics.beginFill(0x000000, 0.6);
+    		fpsBG.graphics.drawRect(0, 0, fpsVar.width + 8, fpsVar.height + 4);
+    		fpsBG.graphics.endFill();
+		});
+	
 		Lib.current.stage.align = "tl";
 		Lib.current.stage.scaleMode = StageScaleMode.NO_SCALE;
 		if(fpsVar != null) {

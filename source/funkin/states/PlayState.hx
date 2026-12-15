@@ -930,7 +930,7 @@ class PlayState extends MusicBeatState
 			case 11: engineName = 'Leather Engine';
 			case 12: engineName = "Mic'd UP";
 			case 13: engineName = 'Modding Plus';
-			case 14: engineName = "Mods Engine";
+			case 14: engineName = "Mods Engine"; //
 			case 15: engineName = 'Nightmare Vision'; 
 			case 16: engineName = 'NovaFlare Engine';
 			case 17: engineName = 'OS Engine';
@@ -1629,10 +1629,7 @@ class PlayState extends MusicBeatState
 				case 'Kade Engine':
 					str = '${percent}%';
 
-				case 'Forever Engine':
-					str = '${percent}% [${ratingFC}]';
-
-				case 'Nightmare Vision':
+				case 'Forever Engine' | 'Nightmare Vision':
 					str = '${percent}% [${ratingFC}]';
 
 				default:
@@ -1698,10 +1695,7 @@ class PlayState extends MusicBeatState
 
 		switch(ClientPrefs.data.typeRating)
 		{
-			case 'Forever Engine':
-				ratingFC = "N/A";
-
-			case 'Nightmare Vision':
+			case 'Forever Engine' | 'Nightmare Vision':
 				ratingFC = "N/A";
 				
 			default:
