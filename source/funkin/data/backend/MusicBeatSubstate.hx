@@ -57,20 +57,33 @@ class MusicBeatSubstate extends FlxSubState
 	public function addMobileControls(defaultDrawTarget:Bool = false):Void
 	{
 		var extraMode = MobileData.extraActions.get(ClientPrefs.data.extraButtons);
-
-		switch (MobileData.mode)
-		{
-			case 0: // RIGHT_FULL
-				mobileControls = new TouchPad('RIGHT_FULL', 'NONE', extraMode);
-			case 1: // LEFT_FULL
-				mobileControls = new TouchPad('LEFT_FULL', 'NONE', extraMode);
-			case 2: // CUSTOM
-				mobileControls = MobileData.getTouchPadCustom(new TouchPad('RIGHT_FULL', 'NONE', extraMode));
-			case 3: // HITBOX
-				mobileControls = new Hitbox(extraMode);
-			case 4: // OFFICIAL
-				mobileControls = new ExtraOfficial(extraMode);
+		if (MobileData.mode == 4) { // OFFICIAL
+			removeMobileControls();
+			if (extraMode == null || ClientPrefs.data.extraButtons == 'NONE') return;
+			mobileControls = new ExtraOfficial(extraMode);
+			if (mobileControls != null && mobileControls.instance != null)
+			{
+				if (ClientPrefs.data.extraButtons == 'SINGLE') {
+					mobileControls.buttonExtra.IDs = [MobileInputID.A];
+				} else if (ClientPrefs.data.extraButtons == 'DOUBLE') {
+					mobileControls.buttonExtra.visible = false;
+					mobileControls.buttonExtra2.visible = false;
+				}
+				mobileControls.instance.updateTrackedButtons();
+			}
+		} else {
+			switch (MobileData.mode) {
+				case 0: // RIGHT_FULL
+					mobileControls = new TouchPad('RIGHT_FULL', 'NONE', extraMode);
+				case 1: // LEFT_FULL
+					mobileControls = new TouchPad('LEFT_FULL', 'NONE', extraMode);
+				case 2: // CUSTOM
+					mobileControls = MobileData.getTouchPadCustom(new TouchPad('RIGHT_FULL', 'NONE', extraMode));
+				case 3: // HITBOX
+					mobileControls = new Hitbox(extraMode);
+			}
 		}
+		if (mobileControls == null) return;
 
 		mobileControls.instance = MobileData.setButtonsColors(mobileControls.instance);
 		mobileControlsCam = new FlxCamera();
