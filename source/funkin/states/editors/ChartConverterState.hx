@@ -240,7 +240,7 @@ class ChartConverterState extends MusicBeatState
 				descText.text = 'No file selected.';
 			});
 
-			opened = dialog.open(FileDialogType.OPEN, null, 'Select a chart file');
+			opened = dialog.open('json', null, 'Select a chart file'); // FileDialogType.OPEN
 		}
 		catch (e:Dynamic) {}
 
