@@ -122,7 +122,7 @@ class CharacterEditorState extends MusicBeatState
 		cameraFollowPointer.updateHitbox();
 		add(cameraFollowPointer);
 
-		changeBGbutton = new FlxButton(FlxG.width - 360, 25, "", function()
+		changeBGbutton = new FlxButton(FlxG.width - 225, 87, "", function()
 		{
 			onPixelBG = !onPixelBG;
 			reloadBGs();
