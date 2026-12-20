@@ -137,12 +137,14 @@ class Main extends Sprite
 
 		addEventListener(Event.ENTER_FRAME, function(_)
 		{
+			var fpsWidth:Float = Math.max(80, fpsVar.textWidth * fpsVar.scaleX);
+        	var fpsHeight:Float = Math.max(20, fpsVar.textHeight * fpsVar.scaleY);
     		fpsBG.visible = fpsVar.visible;
     		fpsBG.x = fpsVar.x - 4;
     		fpsBG.y = fpsVar.y - 2;
     		fpsBG.graphics.clear();
     		fpsBG.graphics.beginFill(0x000000, 0.6);
-    		fpsBG.graphics.drawRect(0, 0, fpsVar.width + 8, fpsVar.height + 4);
+        	fpsBG.graphics.drawRect(0, 0, fpsWidth + 8, fpsHeight + 4);
     		fpsBG.graphics.endFill();
 		});
 	
