@@ -36,7 +36,6 @@ class ChartConverterState extends MusicBeatState
 
 	var mode:Int = 0;
 
-	var sources:Array<String> = [];
 	var grpMenu:FlxTypedGroup<Alphabet>;
 	var curSelected:Int = 0;
 	var descBox:FlxSprite;
@@ -241,7 +240,7 @@ class ChartConverterState extends MusicBeatState
 				descText.text = 'No file selected.';
 			});
 
-			opened = dialog.open(FileDialogType.OPEN, null, null, 'Select a chart file');
+			opened = dialog.open(FileDialogType.OPEN, null, 'Select a chart file');
 		}
 		catch (e:Dynamic) {}
 
