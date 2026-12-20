@@ -173,10 +173,8 @@ class ChartConverterState extends MusicBeatState
 
 	function openPicker()
 	{
-		if (sources.length < 1)
-			return;
-
-		FlxG.sound.play(Paths.sound('confirmMenu'));
+		if (sources.length < 1) return;
+		// FlxG.sound.play(Paths.sound('confirmMenu'));
 
 		var opened:Bool = false;
 		var handled:Bool = false;
@@ -260,10 +258,7 @@ class ChartConverterState extends MusicBeatState
 
 	function openBrowser()
 	{
-		if (sources.length < 1)
-			return;
-
-		FlxG.sound.play(Paths.sound('confirmMenu'));
+		if (sources.length < 1) return;
 		headerText.text = 'SELECT A ' + ChartConverter.prettyName(sources[curSelected]).toUpperCase() + ' CHART';
 		setMode(1);
 		loadDir(rootDir);
