@@ -7,7 +7,6 @@ import flixel.addons.display.FlxGridOverlay;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
-
 import haxe.io.Path;
 
 #if sys
@@ -117,7 +116,7 @@ class ChartConverterState extends MusicBeatState
 		add(grpRows);
 
 		if (sources.length < 1)
-			descText.text = 'No Moonchart formats found.';
+			descText.text = ChartConverter.targetAvailable() ? 'No source chart formats found.' : 'Knot Engine chart format is unavailable.';
 		else
 			changeSelection(0);
 
@@ -134,7 +133,6 @@ class ChartConverterState extends MusicBeatState
 			return;
 
 		curSelected += change;
-
 		if (curSelected < 0)
 			curSelected = sources.length - 1;
 		if (curSelected >= sources.length)
@@ -157,7 +155,7 @@ class ChartConverterState extends MusicBeatState
 		descText.text = ChartConverter.describe(sources[curSelected]);
 
 		if (change != 0)
-			FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+			FlxG.sound.play(Paths.sound('scrollMenu'));
 	}
 
 	function setMode(m:Int)
@@ -182,16 +180,68 @@ class ChartConverterState extends MusicBeatState
 		FlxG.sound.play(Paths.sound('confirmMenu'));
 
 		var opened:Bool = false;
-		try
-		{
+		var handled:Bool = false;
+		var pickedName:String = 'chart.json';
+
+		try {
 			var dialog:FileDialog = new FileDialog();
-			dialog.onSelect.add(function(path:String) finishConvert(path));
+
+			dialog.onSelect.add(function(path:String)
+			{
+				if (path == null || handled)
+					return;
+
+				var clean:String = path;
+				var slash:Int = Std.int(Math.max(clean.lastIndexOf('/'), Math.max(clean.lastIndexOf('\\'), clean.lastIndexOf(':'))));
+				if (slash != -1)
+					clean = clean.substr(slash + 1);
+				if (clean != '' && clean.indexOf('.') != -1)
+					pickedName = clean;
+
+				#if sys
+				if (FileSystem.exists(path)) {
+					handled = true;
+					finishConvert(path);
+				}
+				#end
+			});
+
+			dialog.onOpen.add(function(res:Dynamic)
+			{
+				if (handled)
+					return;
+				handled = true;
+
+				#if sys
+				try {
+					var bytes:haxe.io.Bytes = cast res;
+					var dir:String = Path.join([ChartConverter.SAVES_DIR, '_import']);
+					if (!FileSystem.exists(ChartConverter.SAVES_DIR))
+						FileSystem.createDirectory(ChartConverter.SAVES_DIR);
+					if (!FileSystem.exists(dir))
+						FileSystem.createDirectory(dir);
+
+					var temp:String = Path.join([dir, pickedName]);
+					sys.io.File.saveBytes(temp, bytes);
+					finishConvert(temp);
+					if (FileSystem.exists(temp))
+						FileSystem.deleteFile(temp);
+				} catch (e:Dynamic) {
+					setMode(0);
+					changeSelection(0);
+					descText.color = FlxColor.RED;
+					descText.text = "Couldn't read the picked file.\n" + Std.string(e);
+				}
+				#end
+			});
+
 			dialog.onCancel.add(function()
 			{
 				descText.color = FlxColor.GRAY;
 				descText.text = 'No file selected.';
 			});
-			opened = dialog.browse(FileDialogType.OPEN, null, null, 'Select a chart file');
+
+			opened = dialog.open(FileDialogType.OPEN, null, null, 'Select a chart file');
 		}
 		catch (e:Dynamic) {}
 
@@ -295,7 +345,8 @@ class ChartConverterState extends MusicBeatState
 			return;
 
 		var path:String = Path.join([curDir, names[idx]]);
-		if (dirFlags[idx]) {
+		if (dirFlags[idx])
+		{
 			FlxG.sound.play(Paths.sound('scrollMenu'));
 			loadDir(path);
 			return;
@@ -306,23 +357,28 @@ class ChartConverterState extends MusicBeatState
 
 	function goBack()
 	{
-		if (mode == 1) {
+		FlxG.sound.play(Paths.sound('cancelMenu'));
+
+		if (mode == 1)
+		{
 			var parent:String = Path.addTrailingSlash(Path.directory(Path.removeTrailingSlashes(curDir)));
 			if (curDir == rootDir || parent.length < 1 || parent == curDir)
 			{
 				setMode(0);
 				changeSelection(0);
-			} else
+			}
+			else
 				loadDir(parent);
 			return;
-
-			MusicBeatState.switchState(new MasterEditorMenu());
 		}
+
+		MusicBeatState.switchState(new MasterEditorMenu());
 	}
 
 	override function update(elapsed:Float)
 	{
-		if (mode == 0) {
+		if (mode == 0)
+		{
 			if (controls.UI_UP_P)
 				changeSelection(-1);
 			if (controls.UI_DOWN_P)
