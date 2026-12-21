@@ -438,15 +438,15 @@ class StageEditorState extends MusicBeatState
 		var failed:String = null;
 		try {
 			switch(lastLoadedStage) {
-				case 'stage': new funkin.states.stages.StageWeek1();
-				case 'spooky': new funkin.states.stages.Spooky();
-				case 'philly': new funkin.states.stages.Philly();
-				case 'limo': new funkin.states.stages.Limo();
-				case 'mall': new funkin.states.stages.Mall();
-				case 'mallEvil': new funkin.states.stages.MallEvil();
-				case 'school': new funkin.states.stages.School();
-				case 'schoolEvil': new funkin.states.stages.SchoolEvil();
-				case 'tank': new funkin.states.stages.Tank();
+				case 'stage': new funkin.states.stages.StageWeek1(); //Week 1
+				case 'spooky': new funkin.states.stages.Spooky(); //Week 2
+				case 'philly': new funkin.states.stages.Philly(); //Week 3
+				case 'limo': new funkin.states.stages.Limo(); //Week 4
+				case 'mall': new funkin.states.stages.Mall(); //Week 5 - Cocoa, Eggnog
+				case 'mallEvil': new funkin.states.stages.MallEvil(); //Week 5 - Winter Horrorland
+				case 'school': new funkin.states.stages.School(); //Week 6 - Senpai, Roses
+				case 'schoolEvil': new funkin.states.stages.SchoolEvil(); //Week 6 - Thorns
+				case 'tank': new funkin.states.stages.Tank(); //Week 7 - Ugh, Guns, Stress
 			}
 
 			for (stage in stages)
