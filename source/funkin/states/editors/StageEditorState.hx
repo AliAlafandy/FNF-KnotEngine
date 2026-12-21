@@ -6,16 +6,20 @@ import funkin.data.objects.Character;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxCamera;
+import flixel.FlxBasic;
 import flixel.FlxObject;
+
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
+import flixel.ui.FlxButton;
 import flixel.addons.transition.FlxTransitionableState;
+
 import flixel.addons.ui.FlxUI;
-import flixel.addons.ui.FlxUIButton;
 import flixel.addons.ui.FlxUICheckBox;
 import flixel.addons.ui.FlxUIDropDownMenu;
 import flixel.addons.ui.FlxUINumericStepper;
 import flixel.addons.ui.FlxUITabMenu;
+
 import flixel.group.FlxSpriteGroup;
 import flixel.math.FlxPoint;
 
@@ -25,6 +29,7 @@ import openfl.events.Event;
 import openfl.events.IOErrorEvent;
 
 import funkin.states.TitleState;
+import funkin.states.PlayState;
 
 #if sys
 import sys.FileSystem;
@@ -67,6 +72,19 @@ class StageEditorState extends MusicBeatState
 	var outputTxt:FlxText;
 
 	var stageLua:StageLuaPreview = new StageLuaPreview();
+	var stageMembers:Array<FlxBasic> = [];
+
+	public var gfGroup:FlxSpriteGroup = new FlxSpriteGroup();
+	public var dadGroup:FlxSpriteGroup = new FlxSpriteGroup();
+	public var boyfriendGroup:FlxSpriteGroup = new FlxSpriteGroup();
+
+	public var camOther:FlxCamera;
+	public var defaultCamZoom:Float = 1;
+	public var songName:String = null;
+	public var paused:Bool = false;
+	public var inCutscene:Bool = false;
+	public var canPause:Bool = false;
+
 	var unsavedProgress:Bool = false;
 	var exitConfirmTime:Float = 0;
 	var ignoreEvents:Bool = false;
@@ -85,6 +103,7 @@ class StageEditorState extends MusicBeatState
 		camHUD = new FlxCamera();
 		camHUD.bgColor.alpha = 0;
 		FlxG.cameras.add(camHUD, false);
+		camOther = camHUD;
 
 		#if DISCORD_ALLOWED
 		DiscordClient.changePresence('Stage Editor', 'Stage: ' + lastLoadedStage);
@@ -100,6 +119,11 @@ class StageEditorState extends MusicBeatState
 		gf.scrollFactor.set(0.95, 0.95);
 		dad = new Character(0, 0, 'dad');
 		boyfriend = new Character(0, 0, 'bf', true);
+
+		gfGroup.scrollFactor.set(0.95, 0.95);
+		gfGroup.add(gf);
+		dadGroup.add(dad);
+		boyfriendGroup.add(boyfriend);
 
 		for (i in 0...4) {
 			var spr:FlxSprite = new FlxSprite().makeGraphic(1, 1, FlxColor.LIME);
@@ -122,6 +146,10 @@ class StageEditorState extends MusicBeatState
 		for (basic in members)
 			if(basic != null && basic != camFollow)
 				basic.cameras = [camHUD];
+
+		add(gfGroup);
+		add(dadGroup);
+		add(boyfriendGroup);
 
 		FlxG.mouse.visible = true;
 		selectChar(1);
@@ -226,15 +254,17 @@ class StageEditorState extends MusicBeatState
 		helpTexts.visible = helpBg.visible;
 	}
 
-	var focusButtons:Array<FlxUIButton> = [];
+	var focusButtons:Array<FlxButton> = [];
 	var focusTargets:Array<String> = ['dad', 'boyfriend', 'gf'];
 	var focusIndex:Int = -1;
 	var selectedIndex:Int = 1;
 
-	public static function makeButton(x:Float, y:Float, label:String, width:Int, onClick:Void->Void, ?color:FlxColor, ?textColor:FlxColor):FlxUIButton
+	public static function makeButton(x:Float, y:Float, label:String, width:Int, onClick:Void->Void, ?color:FlxColor, ?textColor:FlxColor):FlxButton
 	{
-		var btn:FlxUIButton = new FlxUIButton(x, y, label, onClick);
-		btn.resize(width, 20);
+		var btn:FlxButton = new FlxButton(x, y, label, onClick);
+		btn.setGraphicSize(width, 20);
+		btn.updateHitbox();
+		btn.label.fieldWidth = width;
 		if(color != null)
 		{
 			btn.color = color;
@@ -264,9 +294,10 @@ class StageEditorState extends MusicBeatState
 		add(targetTxt);
 
 		var names:Array<String> = ['Opponent', 'Boyfriend', 'Girlfriend'];
-		for (i in 0...focusTargets.length) {
+		for (i in 0...focusTargets.length)
+		{
 			var idx:Int = i;
-			var btn:FlxUIButton = makeButton(30 + (95 * i), FlxG.height - 32, names[i], 90, function() selectChar(idx));
+			var btn:FlxButton = makeButton(30 + (95 * i), FlxG.height - 32, names[i], 90, function() selectChar(idx));
 			btn.scrollFactor.set();
 			add(btn);
 			focusButtons.push(btn);
@@ -327,9 +358,41 @@ class StageEditorState extends MusicBeatState
 		posTxt.text = 'X: ${arr[0]}\nY: ${arr[1]}';
 	}
 
+	static function builtinWeek(stage:String):String
+	{
+		return switch(stage) {
+			case 'stage': 'shared';
+			case 'spooky': 'week2';
+			case 'philly': 'week3';
+			case 'limo': 'week4';
+			case 'mall', 'mallEvil': 'week5';
+			case 'school', 'schoolEvil': 'week6';
+			case 'tank': 'week7';
+			default: null;
+		}
+	}
+
+	function clearStagePreview()
+	{
+		for (spr in stageLua.back.concat(stageLua.front))
+			remove(spr, true);
+		stageLua.clear();
+
+		for (stage in stages)
+			if(stage != null) stage.destroy();
+		stages = [];
+
+		for (basic in stageMembers) {
+			if(basic == null) continue;
+			remove(basic, true);
+			basic.destroy();
+		}
+		stageMembers = [];
+	}
+
 	function loadStageLua()
 	{
-		stageLua.clear();
+		clearStagePreview();
 
 		var path:String = 'stages/$lastLoadedStage.lua';
 		if(!Paths.fileExists(path, TEXT)) {
@@ -342,6 +405,14 @@ class StageEditorState extends MusicBeatState
 		if(text == null || text.length < 1) return;
 
 		stageLua.load(text, stageJson.isPixelStage);
+
+		var index:Int = members.indexOf(gfGroup);
+		if(index < 0) index = members.length;
+		for (spr in stageLua.back)
+			insert(index++, spr);
+		for (spr in stageLua.front)
+			add(spr);
+
 		var count:Int = stageLua.back.length + stageLua.front.length;
 		if(count > 0) showOutput('Loaded stage Lua: $count sprite(s)', false, true);
 		else showOutput('Stage Lua found, but no sprites could be read from it.', true, true);
@@ -349,16 +420,48 @@ class StageEditorState extends MusicBeatState
 
 	function loadBuiltinStage()
 	{
-		var week:String = StageLuaPreview.builtinWeek(lastLoadedStage);
+		var week:String = builtinWeek(lastLoadedStage);
 		if(week == null) return;
 
 		var directory:String = stageJson.directory;
 		if(directory == null || directory.length < 1)
 			Paths.setCurrentLevel(week);
 
-		var pixel:Bool = (stageJson.isPixelStage || lastLoadedStage == 'school');
-		if(stageLua.loadBuiltin(lastLoadedStage, pixel))
-			showOutput('Loaded built-in stage "$lastLoadedStage" (assets: ${(directory != null && directory.length > 0) ? directory : week})', false, true);
+		var songBackup = PlayState.SONG;
+		if(songBackup == null)
+		{
+			var dummySong:Dynamic = {song: '', gfVersion: '', notes: [], events: [], player1: 'bf', player2: 'dad'};
+			PlayState.SONG = dummySong;
+		}
+
+		var before:Array<FlxBasic> = members.copy();
+		var failed:String = null;
+		try {
+			switch(lastLoadedStage) {
+				case 'stage': new funkin.states.stages.StageWeek1();
+				case 'spooky': new funkin.states.stages.Spooky();
+				case 'philly': new funkin.states.stages.Philly();
+				case 'limo': new funkin.states.stages.Limo();
+				case 'mall': new funkin.states.stages.Mall();
+				case 'mallEvil': new funkin.states.stages.MallEvil();
+				case 'school': new funkin.states.stages.School();
+				case 'schoolEvil': new funkin.states.stages.SchoolEvil();
+				case 'tank': new funkin.states.stages.Tank();
+			}
+
+			for (stage in stages)
+				stage.createPost();
+		}
+		catch(e:Dynamic) { failed = Std.string(e); }
+
+		PlayState.SONG = songBackup;
+
+		stageMembers = [for (basic in members) if(before.indexOf(basic) < 0) basic];
+
+		if(failed != null)
+			showOutput('Could not build stage "$lastLoadedStage": $failed', true, true);
+		else
+			showOutput('Loaded stage "$lastLoadedStage" (assets: ${(directory != null && directory.length > 0) ? directory : week})', false, true);
 	}
 
 	function showOutput(txt:String, isError:Bool = false, quiet:Bool = false)
@@ -408,6 +511,7 @@ class StageEditorState extends MusicBeatState
 	var directoryDropDown:FlxUIDropDownMenu;
 	var folderList:Array<String> = [''];
 	var hideGirlfriendCheckbox:FlxUICheckBox;
+	var pixelStageCheckbox:FlxUICheckBox;
 	var zoomStepper:FlxUINumericStepper;
 	var cameraSpeedStepper:FlxUINumericStepper;
 	var camDadStepperX:FlxUINumericStepper;
@@ -435,7 +539,7 @@ class StageEditorState extends MusicBeatState
 				folderList.push(folder);
 		#end
 
-		var saveButton:FlxUIButton = makeButton(UI_box.width - 90, UI_box.height - 60, 'Save', 70, function() {
+		var saveButton:FlxButton = makeButton(UI_box.width - 90, UI_box.height - 60, 'Save', 70, function() {
 			saveData();
 		});
 
@@ -462,6 +566,16 @@ class StageEditorState extends MusicBeatState
 		};
 		hideGirlfriendCheckbox.checked = !gf.visible;
 
+		pixelStageCheckbox = new FlxUICheckBox(objX + 125, 60, null, null, 'Pixel Stage?', 90);
+		pixelStageCheckbox.callback = function()
+		{
+			unsavedProgress = true;
+			stageJson.isPixelStage = pixelStageCheckbox.checked;
+			if(stageLua.back.length + stageLua.front.length > 0)
+				loadStageLua();
+		};
+		pixelStageCheckbox.checked = stageJson.isPixelStage;
+
 		tab_group.add(new FlxText(objX, 85, 200, 'Camera Offsets (X/Y):'));
 
 		tab_group.add(new FlxText(objX, 105, 100, 'Opponent:'));
@@ -486,6 +600,7 @@ class StageEditorState extends MusicBeatState
 
 		tab_group.add(saveButton);
 		tab_group.add(hideGirlfriendCheckbox);
+		tab_group.add(pixelStageCheckbox);
 		tab_group.add(camDadStepperX);
 		tab_group.add(camDadStepperY);
 		tab_group.add(camGfStepperX);
@@ -510,7 +625,8 @@ class StageEditorState extends MusicBeatState
 
 	function _updateCamera()
 	{
-		if(focusIndex > -1) {
+		if(focusIndex > -1)
+		{
 			var point = focusOnTarget(focusTargets[focusIndex]);
 			camFollow.setPosition(point.x, point.y);
 		}
@@ -545,7 +661,8 @@ class StageEditorState extends MusicBeatState
 
 		function characterCallback(which:String):String->Void
 		{
-			return function(id:String) {
+			return function(id:String)
+			{
 				if(ignoreEvents) return;
 				var selected:String = characterList[Std.parseInt(id)];
 				if(selected == null || selected.length < 1) return;
@@ -594,7 +711,17 @@ class StageEditorState extends MusicBeatState
 				repositionBoyfriend();
 		}
 
-		if(old != null) old.destroy();
+		var group:FlxSpriteGroup = switch(which)
+		{
+			case 'gf': gfGroup;
+			case 'dad': dadGroup;
+			default: boyfriendGroup;
+		}
+		if(old != null) {
+			group.remove(old, true);
+			old.destroy();
+		}
+		group.add(fresh);
 		_updateCamera();
 	}
 
@@ -605,7 +732,7 @@ class StageEditorState extends MusicBeatState
 		var tab_group = new FlxUI(null, UI_stagebox);
 		tab_group.name = 'Stage';
 
-		var reloadStage:FlxUIButton = makeButton(140, 10, 'Reload', 100, function()
+		var reloadStage:FlxButton = makeButton(140, 10, 'Reload', 100, function()
 		{
 			#if DISCORD_ALLOWED
 			DiscordClient.changePresence('Stage Editor', 'Stage: ' + lastLoadedStage);
@@ -619,14 +746,14 @@ class StageEditorState extends MusicBeatState
 			reloadStageDropDown();
 		});
 
-		var dummyStage:FlxUIButton = makeButton(140, 40, 'Load Template', 100, function()
+		var dummyStage:FlxButton = makeButton(140, 40, 'Load Template', 100, function()
 		{
 			#if DISCORD_ALLOWED
 			DiscordClient.changePresence('Stage Editor', 'New Stage');
 			#end
 
 			stageJson = StageData.dummy();
-			stageLua.clear();
+			clearStagePreview();
 			updateStageDataUI();
 			reloadCharacters();
 		}, FlxColor.RED, FlxColor.WHITE);
@@ -676,6 +803,7 @@ class StageEditorState extends MusicBeatState
 		ignoreEvents = true;
 
 		hideGirlfriendCheckbox.checked = (stageJson.hide_girlfriend);
+		pixelStageCheckbox.checked = stageJson.isPixelStage;
 		gf.visible = !hideGirlfriendCheckbox.checked;
 		zoomStepper.value = FlxG.camera.zoom = stageJson.defaultZoom;
 
@@ -826,11 +954,6 @@ class StageEditorState extends MusicBeatState
 	var outputTime:Float = 0;
 	override function update(elapsed:Float)
 	{
-		gf.update(elapsed);
-		dad.update(elapsed);
-		boyfriend.update(elapsed);
-		stageLua.update(elapsed);
-
 		super.update(elapsed);
 
 		outputTime = Math.max(0, outputTime - elapsed);
@@ -872,7 +995,8 @@ class StageEditorState extends MusicBeatState
 
 			if(helpBg.visible) toggleHelp();
 			else if(!unsavedProgress || exitConfirmTime > 0) exitEditor();
-			else {
+			else
+			{
 				exitConfirmTime = 3;
 				showOutput('You have unsaved changes! Press ESC again to exit.', true);
 			}
@@ -969,8 +1093,7 @@ class StageEditorState extends MusicBeatState
 
 			var posX:Float = char.x - char.positionArray[0];
 			var posY:Float = char.y - char.positionArray[1];
-			switch(which)
-			{
+			switch(which) {
 				case 'boyfriend':
 					stageJson.boyfriend[0] = posX;
 					stageJson.boyfriend[1] = posY;
@@ -987,22 +1110,13 @@ class StageEditorState extends MusicBeatState
 
 	override function draw()
 	{
-		if(persistentDraw || subState == null)
-		{
-			stageLua.drawBack();
-			if(gf.visible) gf.draw();
-			if(dad.visible) dad.draw();
-			if(boyfriend.visible) boyfriend.draw();
-			stageLua.drawFront();
-
-			if(showSelectionQuad)
-			{
-				var selected:Character = charByName(focusTargets[selectedIndex]);
-				if(selected.visible) drawDebugOnCamera(selected);
-			}
-		}
-
 		super.draw();
+
+		if(showSelectionQuad && (persistentDraw || subState == null))
+		{
+			var selected:Character = charByName(focusTargets[selectedIndex]);
+			if(selected.visible) drawDebugOnCamera(selected);
+		}
 	}
 
 	function focusOnTarget(target:String)
@@ -1027,8 +1141,7 @@ class StageEditorState extends MusicBeatState
 					focusPoint.y += stageJson.camera_opponent[1];
 				}
 			case 'gf':
-				if(gf.visible)
-				{
+				if(gf.visible) {
 					focusPoint.x += gf.getMidpoint().x + gf.cameraPosition[0];
 					focusPoint.y += gf.getMidpoint().y + gf.cameraPosition[1];
 				}
@@ -1076,8 +1189,7 @@ class StageEditorState extends MusicBeatState
 		{
 			sel.x = sprX;
 			sel.y = sprY;
-			switch(num)
-			{
+			switch(num) {
 				case 0: //Top
 					sel.setGraphicSize(sprWidth, lineSize);
 				case 1: //Bottom
@@ -1102,13 +1214,20 @@ class StageEditorState extends MusicBeatState
 		for (field in ['objects', '_editorMeta', 'preload', 'stageUI'])
 			Reflect.deleteField(stageJson, field);
 
+		stageJson.isPixelStage = pixelStageCheckbox.checked;
+		stageJson.hide_girlfriend = hideGirlfriendCheckbox.checked;
+		stageJson.defaultZoom = zoomStepper.value;
+		stageJson.camera_speed = cameraSpeedStepper.value;
+		stageJson.camera_opponent = [camDadStepperX.value, camDadStepperY.value];
+		stageJson.camera_girlfriend = [camGfStepperX.value, camGfStepperY.value];
+		stageJson.camera_boyfriend = [camBfStepperX.value, camBfStepperY.value];
+
 		var data = haxe.Json.stringify(stageJson, '\t');
 		#if mobile
 		unsavedProgress = false;
 		StorageUtil.saveContent('$lastLoadedStage.json', data);
 		#else
-		if (data.length > 0)
-		{
+		if (data.length > 0) {
 			_file = new FileReference();
 			_file.addEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, onSaveComplete);
 			_file.addEventListener(Event.CANCEL, onSaveCancel);
@@ -1152,7 +1271,6 @@ class StageEditorState extends MusicBeatState
 	override function destroy()
 	{
 		setTypingKeys(false);
-		stageLua.clear();
 		super.destroy();
 	}
 }
@@ -1177,18 +1295,6 @@ class StageLuaPreview
 		sprites.clear();
 	}
 
-	public function update(elapsed:Float)
-	{
-		for (spr in back) if(spr != null && spr.active) spr.update(elapsed);
-		for (spr in front) if(spr != null && spr.active) spr.update(elapsed);
-	}
-
-	public function drawBack()
-		for (spr in back) if(spr != null && spr.visible) spr.draw();
-
-	public function drawFront()
-		for (spr in front) if(spr != null && spr.visible) spr.draw();
-
 	public function load(code:String, isPixel:Bool)
 	{
 		pixel = isPixel;
@@ -1198,7 +1304,8 @@ class StageLuaPreview
 
 		var call:EReg = ~/([A-Za-z_][A-Za-z0-9_]*)\s*\(([^()]*)\)/;
 		var rest:String = code;
-		while(call.match(rest)) {
+		while(call.match(rest))
+		{
 			try { run(call.matched(1), splitArgs(call.matched(2))); }
 			catch(e:Dynamic) { trace('Stage Lua preview: skipped ${call.matched(1)} ($e)'); }
 			rest = call.matchedRight();
@@ -1309,125 +1416,14 @@ class StageLuaPreview
 		}
 	}
 
-	public static function builtinWeek(stage:String):String
-	{
-		return switch(stage) {
-			case 'stage': 'shared';
-			case 'spooky': 'week2';
-			case 'philly': 'week3';
-			case 'mall': 'week5';
-			case 'school': 'week6';
-			default: null;
-		}
-	}
-
-	function addBg(image:String, x:Float, y:Float, scrollX:Float = 1, scrollY:Float = 1, ?anims:Array<String>, loop:Bool = false):FlxSprite
-	{
-		var spr:FlxSprite = new FlxSprite(x, y);
-		try {
-			if(anims != null) {
-				spr.frames = Paths.getSparrowAtlas(image);
-				for (anim in anims)
-					spr.animation.addByPrefix(anim, anim, 24, loop);
-				if(anims.length > 0) spr.animation.play(anims[0]);
-			}
-			else spr.loadGraphic(Paths.image(image));
-		}
-		catch(e:Dynamic) { trace('Built-in stage preview: could not load image "$image"'); }
-
-		spr.scrollFactor.set(scrollX, scrollY);
-		spr.antialiasing = !pixel && ClientPrefs.data.antialiasing;
-		back.push(spr);
-		return spr;
-	}
-
-	function scaleBy(spr:FlxSprite, factor:Float):FlxSprite
-	{
-		spr.setGraphicSize(Std.int(spr.width * factor));
-		spr.updateHitbox();
-		return spr;
-	}
-
-	public function loadBuiltin(stage:String, isPixel:Bool):Bool
-	{
-		pixel = isPixel;
-		switch(stage) {
-			case 'stage':
-				addBg('stageback', -600, -200, 0.9, 0.9);
-				scaleBy(addBg('stagefront', -650, 600, 0.9, 0.9), 1.1);
-				scaleBy(addBg('stage_light', -125, -100, 0.9, 0.9), 1.1);
-				var rightLight:FlxSprite = scaleBy(addBg('stage_light', 1225, -100, 0.9, 0.9), 1.1);
-				rightLight.flipX = true;
-				scaleBy(addBg('stagecurtains', -500, -300, 1.3, 1.3), 0.9);
-
-			case 'spooky':
-				addBg('halloween_bg', -200, -100, 1, 1, ['halloweem bg0']);
-
-			case 'philly':
-				addBg('philly/sky', -100, 0, 0.1, 0.1);
-				scaleBy(addBg('philly/city', -10, 0, 0.3, 0.3), 0.85);
-				addBg('philly/behindTrain', -40, 50);
-				addBg('philly/train', 2000, 360);
-				addBg('philly/street', -40, 50);
-
-			case 'mall':
-				scaleBy(addBg('christmas/bgWalls', -1000, -500, 0.2, 0.2), 0.8);
-				scaleBy(addBg('christmas/upperBop', -240, -90, 0.33, 0.33, ['Upper Crowd Bob']), 0.85);
-				scaleBy(addBg('christmas/bgEscalator', -1100, -600, 0.3, 0.3), 0.9);
-				addBg('christmas/christmasTree', 370, -250, 0.4, 0.4);
-				addBg('christmas/bottomBop', -300, 140, 0.9, 0.9, ['Bottom Level Boppers Idle']);
-				addBg('christmas/fgSnow', -600, 700);
-				addBg('christmas/santa', -840, 150, 1, 1, ['santa idle in fear']);
-
-			case 'school':
-				var sky:FlxSprite = addBg('weeb/weebSky', 0, 0, 0.1, 0.1);
-				var repositionShit:Float = -200;
-				var school:FlxSprite = addBg('weeb/weebSchool', repositionShit, 0, 0.6, 0.90);
-				var street:FlxSprite = addBg('weeb/weebStreet', repositionShit, 0, 0.95, 0.95);
-				var widShit:Int = Std.int(sky.width * 6); // PlayState.daPixelZoom
-
-				var fgTrees:FlxSprite = addBg('weeb/weebTreesBack', repositionShit + 170, 130, 0.9, 0.9);
-				fgTrees.setGraphicSize(Std.int(widShit * 0.8));
-				fgTrees.updateHitbox();
-
-				var trees:FlxSprite = new FlxSprite(repositionShit - 380, -800);
-				try {
-					trees.frames = Paths.getPackerAtlas('weeb/weebTrees');
-					trees.animation.add('treeLoop', [for (i in 0...19) i], 12);
-					trees.animation.play('treeLoop');
-				}
-				catch(e:Dynamic) { trace('Built-in stage preview: could not load image "weeb/weebTrees"'); }
-				trees.scrollFactor.set(0.85, 0.85);
-				trees.antialiasing = false;
-				trees.setGraphicSize(Std.int(widShit * 1.4));
-				trees.updateHitbox();
-				back.push(trees);
-
-				var petals:FlxSprite = addBg('weeb/petals', repositionShit, -40, 0.85, 0.85, ['PETALS ALL'], true);
-				petals.setGraphicSize(widShit);
-				petals.updateHitbox();
-
-				for (spr in [sky, school, street]) {
-					spr.setGraphicSize(widShit);
-					spr.updateHitbox();
-				}
-
-			default:
-				return false;
-		}
-		return back.length > 0;
-	}
-
 	static function splitArgs(text:String):Array<Dynamic>
 	{
 		var result:Array<Dynamic> = [];
 		var current:StringBuf = new StringBuf();
 		var quote:String = null;
-		for (i in 0...text.length)
-		{
+		for (i in 0...text.length) {
 			var c:String = text.charAt(i);
-			if(quote != null)
-			{
+			if(quote != null) {
 				current.add(c);
 				if(c == quote) quote = null;
 			} else if(c == "'" || c == '"') {
