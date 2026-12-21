@@ -649,13 +649,13 @@ class EditorPlayState extends MusicBeatSubstate
 				babyArrow.updateHitbox();
 				babyArrow.x = mobilePlayerLaneX(i) - 75;
 				if(i > 1) babyArrow.x = mobilePlayerLaneX(i) + 75;
-				babyArrow.y = FlxG.height - babyArrow.height - 90; // 95
+				babyArrow.y = FlxG.height - babyArrow.height - 85; // 95
 			} else if (useMobileLayout && player < 1) {
 				babyArrow.scale.set(0.4, 0.4);
 				babyArrow.updateHitbox();
 				babyArrow.x = 45 + (babyArrow.width * i);
 				if(i > 2) babyArrow.x = 45 + (babyArrow.width + 1.5) * i;
-				babyArrow.y = 95; // 55
+				babyArrow.y = 105; // 55
 			}
 			#end
 		}
