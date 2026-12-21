@@ -141,10 +141,10 @@ class Main extends Sprite
         	var fpsHeight:Float = Math.max(20, fpsVar.textHeight * fpsVar.scaleY);
     		fpsBG.visible = fpsVar.visible;
     		fpsBG.x = fpsVar.x - 4;
-    		fpsBG.y = fpsVar.y - 2;
+    		fpsBG.y = fpsVar.y - 4;
     		fpsBG.graphics.clear();
     		fpsBG.graphics.beginFill(0x000000, 0.6);
-        	fpsBG.graphics.drawRect(0, 0, fpsWidth + 8, fpsHeight + 4);
+        	fpsBG.graphics.drawRect(0, 0, fpsWidth + 8, fpsHeight + 8);
     		fpsBG.graphics.endFill();
 		});
 	
