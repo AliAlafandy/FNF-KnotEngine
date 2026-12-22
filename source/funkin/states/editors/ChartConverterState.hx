@@ -212,13 +212,7 @@ class ChartConverterState extends MusicBeatState
 				#if sys
 				try {
 					var bytes:haxe.io.Bytes = cast res;
-					var dir:String = Path.join([ChartConverter.SAVES_DIR, '_import']);
-					if (!FileSystem.exists(ChartConverter.SAVES_DIR))
-						FileSystem.createDirectory(ChartConverter.SAVES_DIR);
-					if (!FileSystem.exists(dir))
-						FileSystem.createDirectory(dir);
-
-					var temp:String = Path.join([dir, pickedName]);
+					var temp:String = Path.join([getTempDir(), pickedName]);
 					sys.io.File.saveBytes(temp, bytes);
 					finishConvert(temp);
 					if (FileSystem.exists(temp))
@@ -244,6 +238,18 @@ class ChartConverterState extends MusicBeatState
 
 		if (!opened)
 			openBrowser();
+	}
+
+	function getTempDir():String
+	{
+		var temp:String = Sys.getEnv('TEMP');
+		if (temp == null || temp == '')
+			temp = Sys.getEnv('TMP');
+		if (temp == null || temp == '')
+			temp = Sys.getEnv('TMPDIR');
+		if (temp == null || temp == '')
+			temp = Sys.getCwd();
+		return temp;
 	}
 
 	function finishConvert(path:String)
