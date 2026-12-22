@@ -187,18 +187,14 @@ class ChartConverter
 			target.fromFormat(source, d);
 
 			var title:String = Path.withoutExtension(Path.withoutDirectory(chartPath));
-			if (diff != null && title.toLowerCase().endsWith('-' + diff))
-				title = title.substr(0, title.length - diff.length - 1);
 
-			var outDir:String = Path.join([SAVES_DIR, title]);
 			if (!FileSystem.exists(SAVES_DIR))
 				FileSystem.createDirectory(SAVES_DIR);
-			if (!FileSystem.exists(outDir))
-				FileSystem.createDirectory(outDir);
 
-			target.save(Path.join([outDir, title]));
+			var saved = target.save(Path.join([SAVES_DIR, title]));
 
-			return {success: true, message: 'Done! ${prettyName(fmt)} -> Knot Engine\nSaved in $outDir'};
+			var savedPath:String = (saved != null && saved.dataPath != null) ? saved.dataPath : Path.join([SAVES_DIR, title + '.json']);
+			return {success: true, message: 'Done! ${prettyName(fmt)} -> Knot Engine\nSaved in $savedPath'};
 		} catch (e:Dynamic) {
 			return fail('Conversion failed:\n' + Std.string(e));
 		}
