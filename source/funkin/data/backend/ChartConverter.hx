@@ -29,7 +29,7 @@ class ChartConverter
 	];
 
 	static var friendly:Map<String, String> = [
-		'FNF_LEGACY' => 'Legacy',
+		'FNF_LEGACY' => 'Vanilla', // Legacy
 		'FNF_LEGACY_PSYCH' => 'Psych 0.X',
 		'FNF_PSYCH_V1' => 'Psych 1.0.X',
 		'FNF_VSLICE' => 'V-Slice',
